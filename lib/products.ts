@@ -27,6 +27,11 @@ export type Product = {
   listed?: boolean;
   /** A free download, offered in place of the email inquiry. Each detail stays on one line under the button. */
   download?: { href: string; label: string; details: string[]; source: ProductLink };
+  /**
+   * An open beta, joined by email in place of the inquiry. The body opens the email with the
+   * details to send, and the product is tagged Beta wherever its category is shown.
+   */
+  beta?: { label: string; subject: string; body: string };
   /** A short notice under the closing call to action, such as a trademark disclaimer. */
   notice?: string;
   category: string;
@@ -474,6 +479,7 @@ export const products: Product[] = [
   {
     slug: 'rainsight-radar',
     name: 'Rainsight Radar',
+    listed: true,
     category: 'Weather radar',
     summary: 'Watch live radar or replay a past storm, with storm tracks, hail reports and hurricane advisories on one map.',
     headline: 'Watch a storm live, or replay one scan by scan.',
@@ -483,7 +489,7 @@ export const products: Product[] = [
     motif: 'radar',
     frame: 'window',
     frameLabel: 'Rainsight Radar',
-    badges: ['Desktop + Android', 'Live and replay', '10-day trial'],
+    badges: ['Desktop + Android', 'Live and replay', '10-day desktop trial'],
     callouts: [
       { label: 'Live or replay', value: 'Latest scans or a past storm' },
       { label: 'On the same map', value: 'Warnings · reports · storm tracks' },
@@ -492,7 +498,7 @@ export const products: Product[] = [
       { value: '30', label: 'minutes ahead, the furthest projection on a tracked storm cell' },
       { value: '72', label: 'hours, the longest radar rainfall estimate you can map' },
       { value: '3', label: 'hurricane wind radii, for winds of 34, 50 and 64 knots' },
-      { value: '10', label: 'days of trial, starting the first time you open the app' },
+      { value: '10', label: 'days of trial on desktop, starting the first time you open the app' },
     ],
     pitch: {
       lead: 'Radar, warnings and storm reports rarely share a screen.',
@@ -573,13 +579,19 @@ export const products: Product[] = [
     ],
     trial: {
       title: 'Your first 10 days with Rainsight',
-      description: 'A new installation starts with a 10-day trial, and you can activate it at any point.',
+      description: 'A new desktop installation starts with a 10-day trial, and you can activate it at any point.',
       steps: [
         { title: 'Start without a key', description: 'The trial starts the first time you open the installed app, even without an internet connection. It runs for 10 consecutive days, including time when the app is closed.' },
         { title: 'Activate when you’re ready', description: 'Choose Enter key during the trial, or enter your key on the Unlock Rainsight screen after it ends. The trial banner and License settings show how much time is left.' },
         { title: 'Keep the license offline', description: 'Activation happens online. After that, the license works without a connection. Live and archived weather data still need the internet.' },
       ],
       note: 'For safety decisions, follow official National Weather Service warnings and local emergency guidance.',
+    },
+    // Android testers are added in Google Play by the email of their Google account.
+    beta: {
+      label: 'Join the beta',
+      subject: 'Join the Rainsight Radar beta',
+      body: 'Hello 372 GeoMedia,\n\nPlease add me to the Rainsight Radar beta.\n\nPlatform (desktop, Android or both): \nGoogle Play account email (Android only): ',
     },
     privacyPolicy: { label: 'Android privacy policy', href: '/products/rainsight-android-privacy' },
     inquiry: 'Which storm would you replay first?',

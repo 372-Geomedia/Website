@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Arrow } from '@/components/site/arrow';
+import { ProductEyebrow } from '@/components/site/product-eyebrow';
 import { ProductIcon } from '@/components/site/product-icon';
 import { ProductImage } from '@/components/site/product-image';
 import { ProductMotif } from '@/components/site/product-motif';
@@ -33,8 +34,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const themeOf = (product: Product) => ({ '--accent': product.accent, '--accent-ink': product.accentInk }) as CSSProperties;
 
-/** The main call to action: a free download when there is one, otherwise an email inquiry. */
-function PrimaryActions({ product, mailto, place }: { product: Product; mailto: string; place: 'hero' | 'closing' }) {
+/** The email call to action: a request to join the beta when there is one, otherwise an inquiry. */
+function emailAction(product: Product) {
+  const { label, subject, body } = product.beta ?? { label: `Ask about ${product.name}`, subject: `Inquiry about ${product.name}`, body: '' };
+  const query = `subject=${encodeURIComponent(subject)}${body && `&body=${encodeURIComponent(body)}`}`;
+  return { label, href: `mailto:${company.email}?${query}` };
+}
+
+type EmailAction = ReturnType<typeof emailAction>;
+
+/** The closing section's label for each kind of call to action. */
+function ctaEyebrow({ download, beta }: Product) {
+  if (download) return 'Free download';
+  return beta ? 'Beta release' : 'Start a conversation';
+}
+
+/** The main call to action: a free download when there is one, otherwise the email action. */
+function PrimaryActions({ product, email, place }: { product: Product; email: EmailAction; place: 'hero' | 'closing' }) {
   const { download } = product;
   return (
     <div className={place === 'hero' ? 'pdp-actions' : 'pdp-cta-actions'}>
@@ -48,7 +64,7 @@ function PrimaryActions({ product, mailto, place }: { product: Product; mailto: 
         </>
       ) : (
         <>
-          <a className="button button-red" href={mailto}>Ask about {product.name} <Arrow diagonal /></a>
+          <a className="button button-red" href={email.href}>{email.label} <Arrow diagonal /></a>
           {place === 'hero'
             ? <a className="text-link light-link" href="#screenshots">See it in action <Arrow className="pdp-arrow-down" /></a>
             : <p className="mono">Opens an email to {company.email}</p>}
@@ -60,8 +76,7 @@ function PrimaryActions({ product, mailto, place }: { product: Product; mailto: 
 
 export default async function ProductPage({ params }: Props) {
   const product = findProduct((await params).slug);
-  const subject = encodeURIComponent(`Inquiry about ${product.name}`);
-  const mailto = `mailto:${company.email}?subject=${subject}`;
+  const email = emailAction(product);
   // Listed pages link only to other listed products; drafts link to the other drafts.
   const others = products.filter(({ slug, listed }) => slug !== product.slug && !listed === !product.listed);
 
@@ -75,14 +90,14 @@ export default async function ProductPage({ params }: Props) {
           </nav>
           <div className="pdp-hero-grid">
             <div className="pdp-hero-copy">
-              <p className="eyebrow"><span className="red-square" />{product.category}</p>
+              <ProductEyebrow product={product} />
               <h1>{product.name}<span className="red-period">.</span></h1>
               <p className="pdp-headline">{product.headline}</p>
               <p className="pdp-intro">{product.introduction}</p>
               <ul className="pdp-badges" aria-label={`${product.name} at a glance`}>
                 {product.badges.map(badge => <li key={badge}>{badge}</li>)}
               </ul>
-              <PrimaryActions product={product} mailto={mailto} place="hero" />
+              <PrimaryActions product={product} email={email} place="hero" />
             </div>
             <div className="pdp-stage">
               <ProductImage
@@ -126,7 +141,7 @@ export default async function ProductPage({ params }: Props) {
             <a href="#capabilities">Capabilities</a>
             {product.trial && <a href="#trial">Trial</a>}
           </div>
-          <a className="pdp-nav-cta" href={product.download?.href ?? mailto}>{product.download ? 'Download' : `Ask about ${product.name}`}</a>
+          <a className="pdp-nav-cta" href={product.download?.href ?? email.href}>{product.download ? 'Download' : email.label}</a>
         </div>
       </nav>
 
@@ -194,10 +209,10 @@ export default async function ProductPage({ params }: Props) {
       <section className="pdp-cta" aria-labelledby="contact">
         <div className="pdp-cta-bg" aria-hidden="true"><ProductMotif name={product.motif} /></div>
         <div className="shell pdp-cta-inner">
-          <p className="eyebrow"><span className="red-square" />{product.download ? 'Free download' : 'Start a conversation'}</p>
+          <p className="eyebrow"><span className="red-square" />{ctaEyebrow(product)}</p>
           <h2 id="contact">{product.inquiry}</h2>
-          <PrimaryActions product={product} mailto={mailto} place="closing" />
-          {product.download && <p className="pdp-cta-support">Questions or feedback? Email <a href={mailto}>{company.email}</a></p>}
+          <PrimaryActions product={product} email={email} place="closing" />
+          {product.download && <p className="pdp-cta-support">Questions or feedback? Email <a href={email.href}>{company.email}</a></p>}
           {product.privacyPolicy && (
             <p className="pdp-cta-support"><a href={product.privacyPolicy.href}>{product.privacyPolicy.label}</a></p>
           )}
@@ -215,7 +230,7 @@ export default async function ProductPage({ params }: Props) {
             {others.map(other => (
               <li key={other.slug} style={themeOf(other)}>
                 <Link href={`/products/${other.slug}`}>
-                  <p className="eyebrow"><span className="red-square" />{other.category}</p>
+                  <ProductEyebrow product={other} />
                   <h3>{other.name}</h3>
                   <p>{other.summary}</p>
                   <span className="pdp-more-link">Explore {other.name} <Arrow /></span>

@@ -55,6 +55,16 @@
   line-height: 1.8;
 }
 
+/* Beside the category while a product is in beta: brand red here, the product's accent on its own page. */
+.product-tag {
+  padding: .1rem .45rem;
+  border: 1px solid currentColor;
+  color: var(--primary);
+  font-size: .625rem;
+  letter-spacing: .14em;
+  line-height: 1.5;
+}
+
 .product-figure { min-width: 0; }
 .product-stage { position: relative; }
 .product-frame {
