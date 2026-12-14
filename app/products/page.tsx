@@ -4,7 +4,7 @@ import { ProductImage } from '@/components/site/product-image';
 import { pageMetadata } from '@/lib/page-metadata';
 import { products } from '@/lib/products';
 
-export const metadata = pageMetadata('Products', 'Explore 372 Strata for Texas subsurface geology, Parcelwise for appraisal district parcel records, Geofara for field mapping and LeveeGuard for flood fight operations.');
+export const metadata = pageMetadata('Products', 'Explore 372 Strata for Texas subsurface geology, Parcelwise for appraisal district parcel records, Geofara for field mapping, LeveeGuard for flood fight operations and Rainsight Radar for live radar and storm replay.');
 
 export default function ProductsPage() {
   return (
@@ -12,7 +12,7 @@ export default function ProductsPage() {
       <PageIntro
         label="Products"
         title="Products"
-        description="Explore the geology around a well, trace a parcel through an ownership change, map assets in the field or coordinate a levee patrol."
+        description="Explore the geology around a well, trace a parcel through an ownership change, map assets in the field, coordinate a levee patrol or replay a storm on radar."
       />
       <nav className="shell product-menu" aria-label="Products">
         {products.map(product => (

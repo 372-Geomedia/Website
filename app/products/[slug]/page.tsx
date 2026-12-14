@@ -98,6 +98,7 @@ export default async function ProductPage({ params }: Props) {
             <a href="#screenshots">Screenshots</a>
             <a href="#workflow">Workflow</a>
             <a href="#capabilities">Capabilities</a>
+            {product.trial && <a href="#trial">Trial</a>}
           </div>
           <a className="pdp-nav-cta" href={mailto}>Ask about {product.name}</a>
         </div>
@@ -143,6 +144,27 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </section>
 
+      {product.trial && (
+        <section className="pdp-trial" aria-labelledby="trial">
+          <div className="shell">
+            <div className="pdp-section-head pdp-reveal">
+              <p className="eyebrow"><span className="red-square" />Trial and activation</p>
+              <h2 id="trial">{product.trial.title}</h2>
+              <p>{product.trial.description}</p>
+            </div>
+            <ol className="pdp-trial-steps">
+              {product.trial.steps.map(step => (
+                <li key={step.title} className="pdp-reveal">
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+            {product.trial.note && <p className="pdp-trial-note mono">{product.trial.note}</p>}
+          </div>
+        </section>
+      )}
+
       <section className="pdp-cta" aria-labelledby="contact">
         <div className="pdp-cta-bg" aria-hidden="true"><ProductMotif name={product.motif} /></div>
         <div className="shell pdp-cta-inner">
@@ -160,7 +182,7 @@ export default async function ProductPage({ params }: Props) {
           <h2 id="more-products">More from 372 GeoMedia</h2>
           <Link className="text-link" href="/products">All products <Arrow /></Link>
         </div>
-        <ul>
+        <ul style={{ '--more': others.length } as CSSProperties}>
           {others.map(other => (
             <li key={other.slug} style={themeOf(other)}>
               <Link href={`/products/${other.slug}`}>

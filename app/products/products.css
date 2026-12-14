@@ -2,7 +2,7 @@
 
 .product-menu {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(1.25rem, 3vw, 3rem);
   row-gap: 2rem;
   padding-bottom: clamp(3rem, 6vw, 6rem);
@@ -85,8 +85,27 @@
 .product-credits a + a { margin-left: .7em; }
 .product-credits a:hover { color: var(--primary); }
 
-@media (max-width: 1150px) {
-  .product-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Three cards to a row on a six-column grid. When the last row would hold one
+   or two cards, the leftover cards share their rows in halves instead. */
+@media (min-width: 1151px) {
+  .product-menu { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .product-card { grid-column: span 2; }
+  .product-card:nth-child(3n + 1):nth-last-child(2),
+  .product-card:nth-child(3n + 1):nth-last-child(2) + .product-card,
+  .product-card:nth-child(3n + 1):nth-last-child(4),
+  .product-card:nth-child(3n + 1):nth-last-child(4) ~ .product-card { grid-column: span 3; }
+}
+
+/* Two to a row: an odd card out takes the whole row, its image beside the text. */
+@media (min-width: 761px) and (max-width: 1150px) {
+  .product-card:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-columns: subgrid;
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .product-card:nth-child(odd):last-child > * { grid-column: 1; }
+  .product-card:nth-child(odd):last-child .product-figure { grid-column: 2; grid-row: 1 / -1; }
 }
 
 @media (max-width: 760px) {

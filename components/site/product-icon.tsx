@@ -1,7 +1,7 @@
 import {
-  Activity, ClipboardCheck, ClipboardList, Construction, Crosshair, Database, FileSearch,
-  FileSpreadsheet, Fuel, History, Landmark, Layers, Link2, Pentagon, Printer, Scale, Search,
-  Share2, ShieldCheck, Truck, WifiOff, Waves, Wrench,
+  Activity, ClipboardCheck, ClipboardList, CloudRain, Construction, Crosshair, Database, FileSearch,
+  FileSpreadsheet, Fuel, History, Landmark, Layers, Link2, Pentagon, Printer, Route, Scale, Search,
+  Send, Share2, ShieldCheck, TriangleAlert, Truck, WifiOff, Waves, Wind, Wrench,
 } from 'lucide-react';
 import type { ProductIconName } from '@/lib/products';
 
@@ -29,6 +29,11 @@ const icons: Record<ProductIconName, typeof Layers> = {
   'clipboard-check': ClipboardCheck,
   wrench: Wrench,
   share: Share2,
+  route: Route,
+  'triangle-alert': TriangleAlert,
+  'cloud-rain': CloudRain,
+  send: Send,
+  wind: Wind,
 };
 
 export function ProductIcon({ name }: { name: ProductIconName }) {

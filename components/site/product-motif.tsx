@@ -155,11 +155,98 @@ function Levee() {
   );
 }
 
+/* Rainsight Radar: range rings and a beam sweep around a radar site, with a tracked storm cell and its projected path. */
+const site = { x: 1010, y: 520 };
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+// The tracked cell moves toward 073°. Azimuths run clockwise from north, as on a radar display.
+const heading = { x: Math.sin(radians(73)), y: -Math.cos(radians(73)) };
+const across = { x: -heading.y, y: heading.x };
+
+function fromSite(range: number, azimuth: number) {
+  return { x: site.x + range * Math.sin(radians(azimuth)), y: site.y - range * Math.cos(radians(azimuth)) };
+}
+
+/** A lobed echo outline, stretched along the storm's heading. */
+function echoOutline(cx: number, cy: number, size: number, seed: number) {
+  const points: string[] = [];
+  for (let i = 0; i < 60; i++) {
+    const t = (i / 60) * Math.PI * 2;
+    const r = size * (1 + 0.14 * Math.sin(3 * t + seed) + 0.07 * Math.sin(5 * t + seed * 1.9) + 0.04 * Math.sin(9 * t + seed * 0.7));
+    const u = r * 1.45 * Math.cos(t);
+    const v = r * 0.8 * Math.sin(t);
+    points.push(`${n(cx + u * heading.x + v * across.x)} ${n(cy + u * heading.y + v * across.y)}`);
+  }
+  return `M${points.join('L')}Z`;
+}
+
+const radarCells = [
+  { x: 1170, y: 292, sizes: [62, 40, 21], seed: 1.3 },
+  { x: 1316, y: 492, sizes: [44, 26], seed: 4.1 },
+  { x: 856, y: 214, sizes: [38, 20], seed: 2.6 },
+];
+
+function Radar() {
+  const reach = 800;
+  const sweepEdge = 58;
+  const wedges = Array.from({ length: 16 }, (_, i) => {
+    const from = fromSite(reach, sweepEdge - (i + 1) * 2.5);
+    const to = fromSite(reach, sweepEdge - i * 2.5);
+    return { i, d: `M${site.x} ${site.y}L${n(from.x)} ${n(from.y)}A${reach} ${reach} 0 0 1 ${n(to.x)} ${n(to.y)}Z` };
+  });
+  const edge = fromSite(reach, sweepEdge);
+  const cell = radarCells[0];
+  const step = 34; // About one radar volume of travel.
+  const track = (k: number) => ({ x: cell.x + k * step * heading.x, y: cell.y + k * step * heading.y });
+  const past = Array.from({ length: 8 }, (_, i) => ({ k: i + 1, ...track(-(i + 1)) }));
+  const ahead = [2, 4, 6].map(k => ({ k, ...track(k) }));
+  const last = ahead[ahead.length - 1];
+  return (
+    <>
+      {Array.from({ length: 12 }, (_, i) => {
+        const p = fromSite(reach, i * 30);
+        return <path key={`spoke${i}`} d={`M${site.x} ${site.y}L${n(p.x)} ${n(p.y)}`} opacity=".1" />;
+      })}
+      {Array.from({ length: 8 }, (_, i) => (
+        <circle key={`ring${i}`} cx={site.x} cy={site.y} r={(i + 1) * 90} opacity={i % 2 ? 0.3 : 0.18} strokeDasharray={i % 2 ? undefined : '2 7'} />
+      ))}
+      {wedges.map(({ i, d }) => <path key={`sweep${i}`} d={d} fill="currentColor" fillOpacity={(0.15 * (1 - i / 16) ** 1.6).toFixed(3)} stroke="none" />)}
+      <path d={`M${site.x} ${site.y}L${n(edge.x)} ${n(edge.y)}`} strokeWidth="1.6" opacity=".7" />
+      {radarCells.flatMap(({ x, y, sizes, seed }) => sizes.map((size, level) => {
+        const core = level === sizes.length - 1;
+        return (
+          <path
+            key={`echo${x}-${level}`}
+            d={echoOutline(x, y, size, seed + level * 0.8)}
+            opacity={0.32 + level * 0.18}
+            fill={core ? 'currentColor' : undefined}
+            fillOpacity={core ? 0.14 : undefined}
+            strokeWidth={core ? 1.4 : 1}
+          />
+        );
+      }))}
+      {past.map(p => <circle key={`past${p.k}`} cx={n(p.x)} cy={n(p.y)} r="3.2" fill="currentColor" stroke="none" opacity={(1 - p.k * 0.09).toFixed(2)} />)}
+      <path d={`M${n(cell.x)} ${n(cell.y)}L${n(last.x)} ${n(last.y)}`} strokeWidth="1.6" strokeDasharray="6 6" />
+      {ahead.map(p => (
+        <g key={`ahead${p.k}`}>
+          <path d={`M${n(p.x - 8 * across.x)} ${n(p.y - 8 * across.y)}L${n(p.x + 8 * across.x)} ${n(p.y + 8 * across.y)}`} strokeWidth="1.6" />
+          <text x={n(p.x - 22 * across.x)} y={n(p.y - 22 * across.y)} textAnchor="middle" stroke="none" fill="currentColor" fontSize="12" letterSpacing="1.5">{p.k === 6 ? '+30 MIN' : `+${p.k * 5}`}</text>
+        </g>
+      ))}
+      <circle cx={cell.x} cy={cell.y} r="17" strokeWidth="1.4" />
+      <rect x={cell.x - 7} y={cell.y - 7} width="14" height="14" transform={`rotate(45 ${cell.x} ${cell.y})`} fill="#151d1c" strokeWidth="1.8" />
+      <text x={n(cell.x - 74 * across.x)} y={n(cell.y - 74 * across.y)} textAnchor="middle" stroke="none" fill="currentColor" fontSize="12" letterSpacing="1.5" opacity=".8">N0 · 073° / 31 KT</text>
+      <circle className="pdp-motif-detail" cx={site.x} cy={site.y} r="6" fill="#151d1c" strokeWidth="1.8" />
+      <text x={site.x + 16} y={site.y + 26} stroke="none" fill="currentColor" fontSize="12" letterSpacing="2" opacity=".8">KTLX</text>
+    </>
+  );
+}
+
 const motifs: Record<ProductMotifName, () => React.JSX.Element> = {
   strata: Strata,
   parcels: Parcels,
   field: Field,
   levee: Levee,
+  radar: Radar,
 };
 
 export function ProductMotif({ name, className = 'pdp-motif' }: { name: ProductMotifName; className?: string }) {

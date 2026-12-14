@@ -11,9 +11,10 @@ export type ProductIconName =
   | 'layers' | 'file-search' | 'wifi-off' | 'crosshair' | 'waves' | 'fuel'
   | 'search' | 'history' | 'landmark' | 'scale' | 'shield-check' | 'file-spreadsheet'
   | 'clipboard-list' | 'link' | 'pentagon' | 'database' | 'printer'
-  | 'activity' | 'construction' | 'truck' | 'clipboard-check' | 'wrench' | 'share';
+  | 'activity' | 'construction' | 'truck' | 'clipboard-check' | 'wrench' | 'share'
+  | 'route' | 'triangle-alert' | 'cloud-rain' | 'send' | 'wind';
 
-export type ProductMotifName = 'strata' | 'parcels' | 'field' | 'levee';
+export type ProductMotifName = 'strata' | 'parcels' | 'field' | 'levee' | 'radar';
 
 export type Product = {
   slug: string;
@@ -42,6 +43,8 @@ export type Product = {
   screenshots: (ProductImage & { title: string; width: number; height: number })[];
   example: Feature & { steps: Feature[] };
   features: (Feature & { icon: ProductIconName })[];
+  /** Optional trial terms, shown as their own section before the closing call to action. */
+  trial?: { title: string; description: string; steps: Feature[]; note?: string };
   inquiry: string;
 };
 
@@ -50,6 +53,11 @@ const basemapCredits = [
   { label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
   { label: 'OpenMapTiles', href: 'https://openmaptiles.org/' },
   { label: 'OpenFreeMap', href: 'https://openfreemap.org/' },
+];
+// The no-break spaces keep each © on the same line as its name.
+const cartoCredits = [
+  { label: '©\u00a0CARTO', href: 'https://carto.com/attributions' },
+  { label: '©\u00a0OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
 ];
 
 export const products: Product[] = [
@@ -358,5 +366,117 @@ export const products: Product[] = [
       { icon: 'share', title: 'Share an event summary', description: 'Coordinators can issue a read-only guest link to an event summary. District staff can also export mapped observations and measures as GeoJSON or KML.' },
     ],
     inquiry: 'What does your district need for the next patrol handoff?',
+  },
+  {
+    slug: 'rainsight-radar',
+    name: 'Rainsight Radar',
+    category: 'Weather radar',
+    summary: 'Watch live radar or replay a past storm, with storm tracks, hail reports and hurricane advisories on one map.',
+    headline: 'Watch a storm live, or replay one scan by scan.',
+    introduction: 'Rainsight Radar puts NOAA radar on one map with the storm reports, outlooks and hurricane advisories around it. Follow the latest scans on desktop or Android, or load a past storm, pause on any scan and open it in 3D.',
+    accent: '#5cc8e2',
+    accentInk: '#0a6580',
+    motif: 'radar',
+    frame: 'window',
+    frameLabel: 'Rainsight Radar',
+    badges: ['Desktop + Android', 'Live and replay', '10-day trial'],
+    callouts: [
+      { label: 'Live or replay', value: 'Latest scans or a past storm' },
+      { label: 'On the same map', value: 'Warnings · reports · storm tracks' },
+    ],
+    highlights: [
+      { value: '30', label: 'minutes ahead, the furthest projection on a tracked storm cell' },
+      { value: '72', label: 'hours, the longest radar rainfall estimate you can map' },
+      { value: '3', label: 'hurricane wind radii, for winds of 34, 50 and 64 knots' },
+      { value: '10', label: 'days of trial, starting the first time you open the app' },
+    ],
+    pitch: {
+      lead: 'Radar, warnings and storm reports rarely share a screen.',
+      answer: ' Rainsight Radar puts them on one map, and can rewind the radar to the time of a report.',
+    },
+    image: {
+      src: '/products/rainsight-radar.webp',
+      alt: 'Radar reflectivity near Moore, Oklahoma. A band of green, yellow and red echoes runs southwest to northeast and ends in a hook with a pink core west of the KTLX radar site.',
+      caption: 'KTLX 0.5° reflectivity near Moore, Oklahoma, 20 May 2013 at 20:08 UTC. Returns from 15 dBZ, north up.',
+      credits: [{ label: 'NOAA NEXRAD Level II · KTLX', href: 'https://unidata-nexrad-level2.s3.amazonaws.com/2013/05/20/KTLX/KTLX20130520_200811_V06.gz' }],
+    },
+    screenshotIntro: 'Five views from the desktop app replay archived NOAA data from the Oklahoma storms of 6 May 2024 and Hurricane Milton.',
+    screenshots: [
+      {
+        title: 'Compare reflectivity and velocity',
+        src: '/products/rainsight-reflectivity-velocity.webp', width: 2310, height: 1333,
+        alt: 'Two linked radar panes over western Oklahoma. Reflectivity on the left shows the storms’ echoes; base velocity on the right shows motion toward and away from the radar.',
+        caption: 'Choose 2-up to link both maps as you pan, zoom or move through time. Reflectivity shows echo strength, and velocity shows motion toward or away from the radar. Check the timestamps: this KTLX velocity scan came 1 minute 58 seconds before the reflectivity.',
+        credits: cartoCredits,
+      },
+      {
+        title: 'Check a hail report against radar',
+        src: '/products/rainsight-hail-report.webp', width: 2145, height: 1268,
+        alt: 'A storm report for 1.75-inch hail at Oakwood, Oklahoma, open beside reflectivity, an orange one-hour hail swath and two square hail report symbols.',
+        caption: 'An emergency manager estimated 1.75-inch hail in Oakwood. Select the report and choose Show radar at report time: the closest scan came 51 seconds later. The NOAA MRMS swath shows radar estimates of maximum hail size for the hour before.',
+        credits: [
+          { label: 'NWS Norman local storm report', href: 'https://mesonet.agron.iastate.edu/wx/afos/p.php?pil=LSROUN&e=202405062258' },
+          ...cartoCredits,
+        ],
+      },
+      {
+        title: 'Compare two forecasts for a hurricane',
+        src: '/products/rainsight-milton-advisories.webp', width: 1250, height: 863,
+        alt: 'Radar around Tampa Bay under Hurricane Milton’s forecast cone. The newer forecast track is a solid blue line and the earlier one is a dashed gold line.',
+        caption: 'Open Tropical in replay, choose Milton and compare advisory 19A with advisory 17. For 06:00 UTC on 10 October, the newer forecast placed the center 56 nautical miles farther northeast and lowered its wind estimate from 115 to 80 knots.',
+        credits: [
+          { label: 'National Hurricane Center', href: 'https://www.nhc.noaa.gov/archive/2024/al14/' },
+          ...cartoCredits,
+        ],
+      },
+      {
+        title: 'Slice through a storm in 3D',
+        src: '/products/rainsight-3d-section.webp', width: 2205, height: 1328,
+        alt: 'Three storms drawn in 3D over western Oklahoma, with a line from A to B through the middle storm and its reflectivity cross-section in a panel below.',
+        caption: 'In 3D, choose Section and pick two endpoints. The lower panel shows a 34-nautical-mile slice from A to B. When the Level II file includes them, the field menu also offers velocity, differential reflectivity, correlation coefficient and differential phase.',
+        credits: [
+          { label: 'NOAA NEXRAD Level II · KTLX', href: 'https://unidata-nexrad-level2.s3.amazonaws.com/2024/05/06/KTLX/KTLX20240506_230154_V06' },
+          ...cartoCredits,
+        ],
+      },
+      {
+        title: 'Read a weather balloon briefing',
+        src: '/products/rainsight-sounding-summary.webp', width: 2040, height: 1331,
+        alt: 'The Sounding panel’s summary of the Norman balloon launch, rating severe potential as extreme, beside reflectivity from storms in western Oklahoma.',
+        caption: 'Open Sounding and choose Summary. The Norman balloon found strong instability and 54 knots of deep-layer wind shear; expand a topic to see how the observations support it. The radar shows the storms 27 minutes after launch.',
+        credits: [
+          { label: 'NWS Norman sounding via the Iowa Environmental Mesonet', href: 'https://mesonet.agron.iastate.edu/json/raob.py?ts=202405070000&station=KOUN' },
+          ...cartoCredits,
+        ],
+      },
+    ],
+    example: {
+      title: 'Replay Moore, Oklahoma',
+      description: 'The scan at the top of this page came from KTLX near Norman at 20:08 UTC on 20 May 2013. Replay the hour that led up to it, then open the same radar volume in 3D.',
+      steps: [
+        { title: 'Choose KTLX', description: 'Open the station list and search for Norman or KTLX. Select the radar, then open Review time…' },
+        { title: 'Set the end time', description: 'Enter 20 May 2013 at 20:09 UTC. The time you enter ends the window, so choose Previous 1 hour, then Load history.' },
+        { title: 'Open the volume in 3D', description: 'Find the 20:08 UTC volume and open 3D. The Level II archive can supply this scan even if the ground map has no data. Choose Section to draw your own west-to-east slice.' },
+      ],
+    },
+    features: [
+      { icon: 'history', title: 'Replay a storm from the archive', description: 'Set an end time in UTC with Review time… and pick how much history to load. Pause to inspect a scan, or save the case with Bookmarks… to reopen it later.' },
+      { icon: 'route', title: 'Follow a storm cell', description: 'Turn on SCIT and Motion, select a cell and choose Follow storm to keep it centered. Dots mark its past positions, and labels show where it would be in 10, 20 and 30 minutes at the same speed and heading. A trend panel tracks its peak reflectivity, echo top and hail estimates.' },
+      { icon: 'triangle-alert', title: 'Check the outlook and the warnings', description: 'In Live, turn on the SPC Day 1 outlook and switch between the overall risk and the tornado, hail or wind probabilities. Open Watches & warnings to check an alert’s area and expiration time, and any hail size or wind speed it lists.' },
+      { icon: 'cloud-rain', title: 'Map rotation and rainfall', description: 'Turn on Rotation for peak low-level wind shear over 30 or 60 minutes, or Rainfall for radar estimates over 1 to 72 hours. Both come from NOAA’s Multi-Radar Multi-Sensor system. Rotation alone cannot confirm a tornado.' },
+      { icon: 'send', title: 'Send an mPING report', description: 'In Live, turn on mPING to see the past hour of reports. To add yours, pick the point or use your location, choose what you see, review the coordinates and UTC time, and send it to the University of Oklahoma’s mPING project.' },
+      { icon: 'wind', title: 'Check hurricane wind risk beyond the cone', description: 'In Tropical, turn on Wind radii and choose a forecast time to see how far winds of 34, 50 or 64 knots may reach, or compare the five-day wind probabilities for a listed location. In Live, Watches & warnings lists hurricane, tropical storm and storm surge alerts, including coastal zones with no shaded area on the map.' },
+    ],
+    trial: {
+      title: 'Your first 10 days with Rainsight',
+      description: 'A new installation starts with a 10-day trial, and you can activate it at any point.',
+      steps: [
+        { title: 'Start without a key', description: 'The trial starts the first time you open the installed app, even without an internet connection. It runs for 10 consecutive days, including time when the app is closed.' },
+        { title: 'Activate when you’re ready', description: 'Choose Enter key during the trial, or enter your key on the Unlock Rainsight screen after it ends. The trial banner and License settings show how much time is left.' },
+        { title: 'Keep the license offline', description: 'Activation happens online. After that, the license works without a connection. Live and archived weather data still need the internet.' },
+      ],
+      note: 'For safety decisions, follow official National Weather Service warnings and local emergency guidance.',
+    },
+    inquiry: 'Which storm would you replay first?',
   },
 ];
