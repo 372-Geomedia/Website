@@ -28,6 +28,7 @@ export function ProductImage({ product, thumbnail = false, overlay }: Props) {
             src={image.src}
             alt={image.alt}
             fill
+            style={image.cover ? { objectFit: 'cover' } : undefined}
             // The detail-page hero is the largest thing above the fold; the menu thumbnails are not.
             priority={!thumbnail}
             sizes={thumbnail ? '(max-width: 760px) 90vw, 45vw' : '(max-width: 900px) 90vw, 52vw'}

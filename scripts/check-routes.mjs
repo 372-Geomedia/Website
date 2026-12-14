@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 const base = new URL(process.argv[2] || 'http://localhost:3000');
 assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local server for these checks.');
 // Listed products appear in the Products menu. Drafts are linked only from other drafts, so they are queued directly.
-const listedPaths = ['/products/garmin-mosaic', '/products/rainsight-radar'];
-const draftPaths = ['/products/372-strata', '/products/parcelwise', '/products/geofara', '/products/leveeguard'];
+const listedPaths = ['/products/garmin-mosaic', '/products/rainsight-radar', '/products/372-strata'];
+const draftPaths = ['/products/parcelwise', '/products/geofara', '/products/leveeguard'];
 const isProductPath = path => path === '/products' || path.startsWith('/products/');
 const isDraft = path => draftPaths.includes(path);
 const queue = ['/', '/capabilities', '/work', '/about', '/talk', '/products', ...draftPaths];
@@ -57,6 +57,18 @@ while (queue.length) {
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
   if (path === '/products/rainsight-radar') {
     assert(links.includes(rainsightPrivacyPath), 'Rainsight links to the Android privacy policy');
+  }
+  if (path === '/products/372-strata') {
+    const actions = [...main.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+      .filter(([, tag]) => /\b(button-red|pdp-nav-cta)\b/.test(attribute(tag, 'class')));
+    assert.equal(actions.length, 3, 'Strata has inquiry links in the hero, section navigation and closing section');
+    for (const [, tag, content] of actions) {
+      assert.equal(unescape(content.replace(/<[^>]*>/g, '')).trim(), 'Ask us about 372 Strata');
+      const inquiry = new URL(attribute(tag, 'href'), base);
+      assert.equal(inquiry.protocol, 'mailto:');
+      assert.equal(inquiry.pathname, 'support@372geomedia.com');
+      assert.equal(inquiry.searchParams.get('subject'), 'Inquiry about 372 Strata');
+    }
   }
   for (const href of links) {
     assert(href, `${path}: no empty link destinations`);

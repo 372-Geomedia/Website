@@ -36,7 +36,11 @@ const themeOf = (product: Product) => ({ '--accent': product.accent, '--accent-i
 
 /** The email call to action: a request to join the beta when there is one, otherwise an inquiry. */
 function emailAction(product: Product) {
-  const { label, subject, body } = product.beta ?? { label: `Ask about ${product.name}`, subject: `Inquiry about ${product.name}`, body: '' };
+  const { label, subject, body } = product.beta ?? {
+    label: product.inquiryLabel ?? `Ask about ${product.name}`,
+    subject: `Inquiry about ${product.name}`,
+    body: '',
+  };
   const query = `subject=${encodeURIComponent(subject)}${body && `&body=${encodeURIComponent(body)}`}`;
   return { label, href: `mailto:${company.email}?${query}` };
 }

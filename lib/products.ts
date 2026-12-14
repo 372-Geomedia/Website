@@ -5,6 +5,12 @@ type ProductImage = {
   caption: string;
   credits?: ProductLink[];
 };
+export type ProductScreenshot = ProductImage & { title: string; width: number; height: number };
+export type ScreenshotGroup = {
+  title: string;
+  sample?: boolean;
+  views: ProductScreenshot[];
+};
 type Feature = { title: string; description: string };
 
 export type ProductIconName =
@@ -53,16 +59,19 @@ export type Product = {
   highlights: { value: string; label: string }[];
   /** A one-sentence problem, then the product's answer to it. */
   pitch: { lead: string; answer: string };
-  image: ProductImage;
+  image: ProductImage & { cover?: boolean };
   screenshotIntro: string;
-  screenshots: (ProductImage & { title: string; width: number; height: number })[];
   example: Feature & { steps: Feature[] };
   features: (Feature & { icon: ProductIconName })[];
   /** Optional trial terms, shown as their own section before the closing call to action. */
   trial?: { title: string; description: string; steps: Feature[]; note?: string };
   privacyPolicy?: ProductLink;
+  inquiryLabel?: string;
   inquiry: string;
-};
+} & (
+  | { screenshots: ProductScreenshot[]; screenshotGroups?: never }
+  | { screenshots?: never; screenshotGroups: ScreenshotGroup[] }
+);
 
 const strattonCredit = [{ label: 'Bureau of Economic Geology, UT Austin · SEG', href: 'https://wiki.seg.org/wiki/Stratton_3D_survey' }];
 const basemapCredits = [
@@ -173,81 +182,165 @@ export const products: Product[] = [
   {
     slug: '372-strata',
     name: '372 Strata',
-    category: 'Subsurface geology',
-    summary: 'Explore Texas geology, groundwater and oil and gas records in a Windows desktop atlas.',
-    headline: 'Read the geology behind a Texas well.',
-    introduction: 'Bring public well records and your own subsurface data into one Windows workspace. Start with a Texas county, select a well on the map and see how its geology compares with the wells around it.',
-    accent: '#7ea3f2',
-    accentInk: '#2c4ca6',
+    listed: true,
+    category: 'Texas geology and prospect screening',
+    summary: 'Screen Texas tracts for oil and gas activity, compare groundwater records and explore seismic sections in 3D on Windows.',
+    headline: 'See what lies beneath a Texas tract.',
+    introduction: 'Find a tract by legal description or draw a boundary. Check nearby wells and permits, compare groundwater levels and track new drilling activity between reviews.',
+    accent: '#7ddfc9',
+    accentInk: '#116758',
     motif: 'strata',
     frame: 'window',
     frameLabel: '372 Strata',
-    badges: ['Windows desktop', 'Offline once downloaded', 'Texas counties'],
+    badges: ['Windows', 'County atlas', 'Offline review'],
     callouts: [
-      { label: 'Open your own files', value: 'LAS · SEG-Y · GeoPackage' },
-      { label: 'Stacked in one view', value: 'Wells · aquifers · soils · faults' },
+      { label: 'Yellow markers', value: 'Sand tops at wells' },
+      { label: 'Mapped surface', value: 'Estimated sand depth' },
     ],
     highlights: [
-      { value: '7', label: 'map products, from aquifers to oil and gas wells' },
-      { value: '7', label: 'industry file workflows, from LAS logs to SEG-Y seismic' },
-      { value: '21', label: 'wells and 10 tracked sand tops in the bundled Stratton survey' },
-      { value: '0', label: 'map accounts or access tokens required' },
+      { value: '254', label: 'Texas counties to choose from in the atlas' },
+      { value: '7.7', label: 'square miles in the Stratton teaching survey' },
+      { value: '21', label: 'wells with logs in the survey' },
+      { value: '10', label: 'sand tops picked in the Stratton data' },
     ],
     pitch: {
-      lead: 'A well’s filing, its water-well neighbors, the rock at the surface and the seismic beneath it rarely share a screen.',
-      answer: ' 372 Strata puts them in one window, one county at a time.',
+      lead: 'A well outside your tract may still pass beneath it.',
+      answer: ' Strata flags possible crossings, even across county lines, so you know which directional surveys to check.',
     },
     image: {
-      src: '/products/372-strata.webp',
-      alt: 'Red and blue seismic reflections along two sides of a Stratton survey block meet a horizontal slice at 4,000 feet below sea level.',
-      caption: 'Stratton field, South Texas. Line 90 and trace 55 meet beneath the 4,000-foot depth slice.',
+      src: '/products/strata-stratton.webp',
+      cover: true,
+      alt: 'Intersecting seismic sections with yellow well markers above a green, yellow and purple map of a sand layer.',
+      caption: 'Stratton field, South Texas. The mapped sand layer runs between wells beneath two seismic sections.',
       credits: strattonCredit,
     },
-    screenshotIntro: 'Explore a Texas county, its surface geology and the seismic section through a reference well.',
-    screenshots: [
+    screenshotIntro: 'Choose a view to explore each task. The seismic images use the Stratton teaching survey. The county records and prospect results are fictional examples.',
+    screenshotGroups: [
       {
-        title: 'Read wells against the surface geology',
-        src: '/products/strata-geology-map.webp', width: 1600, height: 1000,
-        alt: 'Water-well markers over colored surface rock units in Kleberg County, with layer and reported-depth controls beside the map.',
-        caption: 'These are saved groundwater records for Kleberg County. Filter the wells by reported depth, then select a well or a rock unit to inspect its source attributes.',
-        credits: [
-          { label: 'Texas Water Development Board', href: 'https://www.twdb.texas.gov/groundwater/data/data-well-reports.asp' },
-          { label: 'Geologic Atlas of Texas', href: 'https://feature.geographic.texas.gov/arcgis/rest/services/Geologic_Database/GeologicDatabaseofTexas_250k/MapServer' },
+        title: 'Explore the subsurface',
+        views: [
+          {
+            title: 'Stratton in 3D',
+            src: '/products/strata-seismic-3d.webp', width: 2560, height: 1277,
+            alt: 'Two perpendicular seismic sections intersect a field of numbered wells in the 3D viewer.',
+            caption: 'Rotate the Stratton survey and move either section to see how the reflections line up with nearby wells.',
+            credits: strattonCredit,
+          },
+          {
+            title: 'Sand depth between wells',
+            src: '/products/strata-sand-depth.webp', width: 2560, height: 1277,
+            alt: 'The guided tour shows a colored sand surface beneath yellow markers at the wells.',
+            caption: 'The guided tour follows a seismic reflection outward from a known sand top. Yellow shows where Strata estimates the sand is shallower. Purple shows greater depth.',
+            credits: strattonCredit,
+          },
+          {
+            title: 'Section through Well 9',
+            src: '/products/strata-well-9.webp', width: 2560, height: 1277,
+            alt: 'Green well logs and colored sand picks overlay seismic reflections along the line through Well 9.',
+            caption: 'Follow the yellow B46 sand trace along a 2.4-mile line near five wells. Compare it with the green log curves and the sand tops marked at each well.',
+            credits: strattonCredit,
+          },
         ],
       },
       {
-        title: 'Choose what to download',
-        src: '/products/strata-county-atlas.webp', width: 1600, height: 1000,
-        alt: 'Texas county atlas with Kleberg highlighted and the oil, gas and groundwater download options open.',
-        caption: 'Select a county to choose its oil and gas records. Geology and groundwater layers can be downloaded separately for the same workspace.',
-        credits: [{ label: 'County boundaries from the U.S. Census Bureau', href: 'https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2024/State_County/MapServer/11' }],
+        title: 'Find a tract',
+        sample: true,
+        views: [
+          {
+            title: 'County atlas',
+            src: '/products/strata-texas-atlas.webp', width: 2560, height: 1277,
+            alt: 'Texas county atlas with Palo Pinto County selected and saved counties shaded dark green.',
+            caption: 'Choose a county and download the layers you need for site screening or oil and gas exploration. Darker counties already have records saved on this computer.',
+            credits: [{ label: 'County boundaries from the U.S. Census Bureau', href: 'https://tigerweb.geo.census.gov/arcgis/rest/services/Generalized_ACS2024/State_County/MapServer/11' }],
+          },
+          {
+            title: 'Wells and geology in 3D',
+            src: '/products/strata-wells-3d.webp', width: 2560, height: 1277,
+            alt: 'Tilted map of Palo Pinto County showing wells over bands of surface geology and a list of saved layers.',
+            caption: 'Tilt the map, filter wells by reported depth and switch on aquifers, faults or surface geology to see how the layers line up.',
+          },
+          {
+            title: 'Legal description',
+            src: '/products/strata-tract-search.webp', width: 2560, height: 1277,
+            alt: 'A rectangular tract outline on the map for abstract A-844, block 12, section 18.',
+            caption: 'Search by abstract, block, section or survey name. Here, abstract A-844 highlights the tract you can use as the boundary for a new prospect.',
+          },
+        ],
       },
       {
-        title: 'Follow a sand top across wells',
-        src: '/products/strata-well-section.webp', width: 1378, height: 455,
-        alt: 'Seven well tracks over red and blue seismic reflections, with sand-top picks and the tracked B46 surface.',
-        caption: 'Stratton line 199 runs 2.4 miles west to east through well 9. The section shows the distance of each projected well from the line, its sand picks and any available logs.',
-        credits: strattonCredit,
+        title: 'Review a prospect',
+        sample: true,
+        views: [
+          {
+            title: 'Wells and permits',
+            src: '/products/strata-brazos-bend.webp', width: 2560, height: 1277,
+            alt: 'Brazos Bend boundary over a geology map with a tally of wells and permits at left.',
+            caption: 'Draw an area, use a survey outline or import a boundary. The Brazos Bend example contains 34 well locations, five drilling permits and ten water wells.',
+          },
+          {
+            title: 'Crossings between counties',
+            src: '/products/strata-cedar-divide.webp', width: 2560, height: 1277,
+            alt: 'Six dashed lines cross the blue outline of the Cedar Divide prospect on a two-county map.',
+            caption: 'Strata connects each surface location to its mapped bottom hole with a straight line. Six paths may cross Cedar Divide. Check directional surveys to confirm where the wells actually run.',
+          },
+          {
+            title: 'Prospect watchlist',
+            src: '/products/strata-watchlist.webp', width: 2560, height: 1277,
+            alt: 'Watchlist of eight saved prospects with a list of changes for Brazos Bend on the right.',
+            caption: 'See new permits, wells, completions and status changes since your last review. Select a change to locate it on the map or export the filtered list as CSV.',
+          },
+          {
+            title: 'Production and decline',
+            src: '/products/strata-production.webp', width: 2560, height: 1277,
+            alt: 'Monthly oil and gas production charts with dashed decline curves alongside a 3D view of well paths.',
+            caption: 'Compare monthly oil and gas volumes with fitted Arps decline curves. An oil lease can include several wells. The curves help screen a reporting unit and do not establish reserves.',
+          },
+        ],
+      },
+      {
+        title: 'Site and groundwater screening',
+        sample: true,
+        views: [
+          {
+            title: 'One-mile site brief',
+            src: '/products/strata-site-brief.webp', width: 2560, height: 1277,
+            alt: 'A circular search area over mapped rock units with a list of nearby records and conditions at the pin.',
+            caption: 'Drop a pin to identify the soil, rock unit and aquifer. This one-mile search finds 28 records across installed layers, including layers hidden on the map.',
+          },
+          {
+            title: 'Groundwater section',
+            src: '/products/strata-water-section.webp', width: 2560, height: 1277,
+            alt: 'Cross section with four well depths, water levels and orange screen intervals below a map of the section line.',
+            caption: 'Compare four wells along a 2.1-mile section. Each depth starts at local ground level. Orange bars mark the intervals where water can enter each well.',
+          },
+          {
+            title: 'Water level history',
+            src: '/products/strata-water-history.webp', width: 2560, height: 1277,
+            alt: 'A selected Trinity aquifer well with a chart of depth to water and a table of dated measurements.',
+            caption: 'Follow 30 measurements at a Trinity aquifer well from 2022 through 2026. Check the date and method for each observation, then reopen the saved history offline.',
+          },
+        ],
       },
     ],
     example: {
-      title: 'Build a section through nearby wells',
-      description: 'A formation listed in one well may be missing from the next well’s filing. A cross section lets you compare what each operator reported.',
+      title: 'What changed at Brazos Bend?',
+      description: 'A land team is revisiting a prospect in Palo Pinto County. In this fictional example, the watchlist flags 13 changes since the team last checked the tract.',
       steps: [
-        { title: 'Choose the county and records', description: 'In the Texas atlas, download a county with the Maps + wellbore records package. Open the county in 3D and select a well to see its operator, field and filed depth.' },
-        { title: 'Line up the neighbors', description: 'Choose “Section through it” to place nearby wells side by side. Read the formation depths, perforated intervals and total depth for each well.' },
-        { title: 'Check a pick against a log', description: 'Open a LAS log and formation-top table in the file inspector. When the depth references agree, compare the picked top with the curve at that depth.' },
+        { title: 'Start with the watchlist', description: 'Filter saved prospects to those with changes. Open Brazos Bend to see which wells, permits and completions account for the updates.' },
+        { title: 'Locate each change', description: 'Select a record to find it on the map. Check whether the surface location falls inside the boundary or whether a well outside it could pass underneath.' },
+        { title: 'Share the review', description: 'Export the changes as a CSV or prepare a one-page prospect report. Mark the prospect reviewed so the next comparison starts from today.' },
       ],
     },
     features: [
-      { icon: 'layers', title: 'Put a well in context', description: 'Overlay aquifer footprints, water wells, soils and surface geology with oil and gas well locations from the Railroad Commission of Texas.' },
-      { icon: 'file-search', title: 'Inspect your own files', description: 'Read a curve by depth in a LAS well log, examine a directional survey or step through a section from a SEG-Y seismic file.' },
-      { icon: 'wifi-off', title: 'Reopen a county offline', description: 'Download the county and the layers you need before leaving the office. Saved records remain available for local review.' },
-      { icon: 'crosshair', title: 'Screen a proposed site', description: 'Drop a pin, set a radius and list nearby water wells, drillers’ reports and oil and gas well locations. Export the records as CSV or a printable map and source inventory as HTML.' },
-      { icon: 'waves', title: 'Compare groundwater observations', description: 'Set the ends and width of a groundwater section. Compare dated water levels and screened intervals across the wells in that corridor.' },
-      { icon: 'fuel', title: 'Read production by reporting unit', description: 'Review oil by lease and gas by gas-well ID. When several wells share a reporting unit, its production is counted once.' },
+      { icon: 'layers', title: 'Compare wells with the geology', description: 'View a county from above or tilt the map to see wells against mapped faults, aquifers and rock units. Use the Stratton tour to explore how a seismic reflection can help trace a sand layer between wells.' },
+      { icon: 'pentagon', title: 'Screen both sides of a county line', description: 'Use one prospect boundary to search records in both counties. Flag possible crossings for a closer look at the directional surveys.' },
+      { icon: 'history', title: 'Keep a record of changes', description: 'Save prospects and use the last review date for each one to find new filings and changes in well status.' },
+      { icon: 'fuel', title: 'Read production by reporting unit', description: 'Compare reported monthly volumes with decline curves. Check which wells share an oil lease before attributing its production to one well.' },
+      { icon: 'waves', title: 'Compare groundwater wells', description: 'Draw a section to compare well depths and screen intervals. Open an individual well to review measurements over time, even offline once saved.' },
+      { icon: 'printer', title: 'Take the results with you', description: 'Export a site brief as a printable HTML report or CSV. For a prospect, share a one-page report or spatial files for use in your GIS.' },
     ],
-    inquiry: 'Which Texas county are you studying?',
+    inquiryLabel: 'Ask us about 372 Strata',
+    inquiry: 'Which Texas tract are you studying?',
   },
   {
     slug: 'parcelwise',
