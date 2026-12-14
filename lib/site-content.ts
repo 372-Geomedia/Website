@@ -12,6 +12,7 @@ export const talk = { label: 'Talk with us', href: '/talk' };
 export const navigation = [
   { label: 'Capabilities', href: '/capabilities' },
   { label: 'Work', href: '/work' },
+  { label: 'Products', href: '/products' },
   { label: 'About', href: '/about' },
 ];
 

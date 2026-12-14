@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Arrow } from '@/components/site/arrow';
@@ -23,18 +24,46 @@ function findProduct(slug: string) {
   return products.find(product => product.slug === slug) ?? notFound();
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = findProduct((await params).slug);
-  return pageMetadata(product.name, product.summary);
+  const metadata = pageMetadata(product.name, product.summary);
+  // Drafts stay reachable by URL but out of search results.
+  return product.listed ? metadata : { ...metadata, robots: { index: false, follow: false } };
 }
 
 const themeOf = (product: Product) => ({ '--accent': product.accent, '--accent-ink': product.accentInk }) as CSSProperties;
+
+/** The main call to action: a free download when there is one, otherwise an email inquiry. */
+function PrimaryActions({ product, mailto, place }: { product: Product; mailto: string; place: 'hero' | 'closing' }) {
+  const { download } = product;
+  return (
+    <div className={place === 'hero' ? 'pdp-actions' : 'pdp-cta-actions'}>
+      {download ? (
+        <>
+          <a className="button button-red pdp-download" href={download.href}>{download.label} <Arrow className="pdp-arrow-down" /></a>
+          <a className="text-link light-link" href={download.source.href}>{download.source.label} <Arrow diagonal /></a>
+          <p className="pdp-download-note mono">
+            {download.details.map((detail, index) => <Fragment key={detail}>{index > 0 && ' · '}<span>{detail}</span></Fragment>)}
+          </p>
+        </>
+      ) : (
+        <>
+          <a className="button button-red" href={mailto}>Ask about {product.name} <Arrow diagonal /></a>
+          {place === 'hero'
+            ? <a className="text-link light-link" href="#screenshots">See it in action <Arrow className="pdp-arrow-down" /></a>
+            : <p className="mono">Opens an email to {company.email}</p>}
+        </>
+      )}
+    </div>
+  );
+}
 
 export default async function ProductPage({ params }: Props) {
   const product = findProduct((await params).slug);
   const subject = encodeURIComponent(`Inquiry about ${product.name}`);
   const mailto = `mailto:${company.email}?subject=${subject}`;
-  const others = products.filter(({ slug }) => slug !== product.slug);
+  // Listed pages link only to other listed products; drafts link to the other drafts.
+  const others = products.filter(({ slug, listed }) => slug !== product.slug && !listed === !product.listed);
 
   return (
     <div className="pdp" style={themeOf(product)}>
@@ -53,10 +82,7 @@ export default async function ProductPage({ params }: Props) {
               <ul className="pdp-badges" aria-label={`${product.name} at a glance`}>
                 {product.badges.map(badge => <li key={badge}>{badge}</li>)}
               </ul>
-              <div className="pdp-actions">
-                <a className="button button-red" href={mailto}>Ask about {product.name} <Arrow diagonal /></a>
-                <a className="text-link light-link" href="#screenshots">See it in action <Arrow className="pdp-arrow-down" /></a>
-              </div>
+              <PrimaryActions product={product} mailto={mailto} place="hero" />
             </div>
             <div className="pdp-stage">
               <ProductImage
@@ -100,7 +126,7 @@ export default async function ProductPage({ params }: Props) {
             <a href="#capabilities">Capabilities</a>
             {product.trial && <a href="#trial">Trial</a>}
           </div>
-          <a className="pdp-nav-cta" href={mailto}>Ask about {product.name}</a>
+          <a className="pdp-nav-cta" href={product.download?.href ?? mailto}>{product.download ? 'Download' : `Ask about ${product.name}`}</a>
         </div>
       </nav>
 
@@ -168,33 +194,37 @@ export default async function ProductPage({ params }: Props) {
       <section className="pdp-cta" aria-labelledby="contact">
         <div className="pdp-cta-bg" aria-hidden="true"><ProductMotif name={product.motif} /></div>
         <div className="shell pdp-cta-inner">
-          <p className="eyebrow"><span className="red-square" />Start a conversation</p>
+          <p className="eyebrow"><span className="red-square" />{product.download ? 'Free download' : 'Start a conversation'}</p>
           <h2 id="contact">{product.inquiry}</h2>
-          <div className="pdp-cta-actions">
-            <a className="button button-red" href={mailto}>Ask about {product.name} <Arrow diagonal /></a>
-            <p className="mono">Opens an email to {company.email}</p>
-          </div>
+          <PrimaryActions product={product} mailto={mailto} place="closing" />
+          {product.download && <p className="pdp-cta-support">Questions or feedback? Email <a href={mailto}>{company.email}</a></p>}
+          {product.privacyPolicy && (
+            <p className="pdp-cta-support"><a href={product.privacyPolicy.href}>{product.privacyPolicy.label}</a></p>
+          )}
+          {product.notice && <p className="pdp-notice">{product.notice}</p>}
         </div>
       </section>
 
-      <section className="shell pdp-more" aria-labelledby="more-products">
-        <div className="pdp-more-head">
-          <h2 id="more-products">More from 372 GeoMedia</h2>
-          <Link className="text-link" href="/products">All products <Arrow /></Link>
-        </div>
-        <ul style={{ '--more': others.length } as CSSProperties}>
-          {others.map(other => (
-            <li key={other.slug} style={themeOf(other)}>
-              <Link href={`/products/${other.slug}`}>
-                <p className="eyebrow"><span className="red-square" />{other.category}</p>
-                <h3>{other.name}</h3>
-                <p>{other.summary}</p>
-                <span className="pdp-more-link">Explore {other.name} <Arrow /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {others.length > 0 && (
+        <section className="shell pdp-more" aria-labelledby="more-products">
+          <div className="pdp-more-head">
+            <h2 id="more-products">More from 372 GeoMedia</h2>
+            <Link className="text-link" href="/products">All products <Arrow /></Link>
+          </div>
+          <ul style={{ '--more': others.length } as CSSProperties}>
+            {others.map(other => (
+              <li key={other.slug} style={themeOf(other)}>
+                <Link href={`/products/${other.slug}`}>
+                  <p className="eyebrow"><span className="red-square" />{other.category}</p>
+                  <h3>{other.name}</h3>
+                  <p>{other.summary}</p>
+                  <span className="pdp-more-link">Explore {other.name} <Arrow /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

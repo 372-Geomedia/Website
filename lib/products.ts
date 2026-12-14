@@ -1,9 +1,9 @@
-type Credit = { label: string; href: string };
+type ProductLink = { label: string; href: string };
 type ProductImage = {
   src: string;
   alt: string;
   caption: string;
-  credits?: Credit[];
+  credits?: ProductLink[];
 };
 type Feature = { title: string; description: string };
 
@@ -12,13 +12,23 @@ export type ProductIconName =
   | 'search' | 'history' | 'landmark' | 'scale' | 'shield-check' | 'file-spreadsheet'
   | 'clipboard-list' | 'link' | 'pentagon' | 'database' | 'printer'
   | 'activity' | 'construction' | 'truck' | 'clipboard-check' | 'wrench' | 'share'
-  | 'route' | 'triangle-alert' | 'cloud-rain' | 'send' | 'wind';
+  | 'route' | 'triangle-alert' | 'cloud-rain' | 'send' | 'wind'
+  | 'folder-input' | 'scan-eye' | 'ship' | 'file-check' | 'code';
 
-export type ProductMotifName = 'strata' | 'parcels' | 'field' | 'levee' | 'radar';
+export type ProductMotifName = 'strata' | 'parcels' | 'field' | 'levee' | 'radar' | 'sonar';
 
 export type Product = {
   slug: string;
   name: string;
+  /**
+   * Listed products appear in the Products menu and in search results. The rest are
+   * drafts: reachable by URL, set to noindex and linked only from other drafts.
+   */
+  listed?: boolean;
+  /** A free download, offered in place of the email inquiry. Each detail stays on one line under the button. */
+  download?: { href: string; label: string; details: string[]; source: ProductLink };
+  /** A short notice under the closing call to action, such as a trademark disclaimer. */
+  notice?: string;
   category: string;
   summary: string;
   headline: string;
@@ -45,6 +55,7 @@ export type Product = {
   features: (Feature & { icon: ProductIconName })[];
   /** Optional trial terms, shown as their own section before the closing call to action. */
   trial?: { title: string; description: string; steps: Feature[]; note?: string };
+  privacyPolicy?: ProductLink;
   inquiry: string;
 };
 
@@ -61,6 +72,99 @@ const cartoCredits = [
 ];
 
 export const products: Product[] = [
+  {
+    // \u00a0 keeps each number on the same line as its unit.
+    slug: 'garmin-mosaic',
+    name: 'Garmin Mosaic',
+    listed: true,
+    category: 'Sidescan sonar mapping',
+    summary: 'Turn Garmin RSD sidescan sonar recordings into georeferenced GeoTIFF mosaics, depth grids and an offline quality report. Free and open source for Windows.',
+    headline: 'Turn Garmin sidescan recordings into maps your GIS can open.',
+    introduction: 'Garmin Mosaic is a free, open-source Windows app that reads Garmin RSD sidescan sonar recordings. Each recording becomes its own georeferenced GeoTIFF mosaic, with optional texture and depth layers and an offline quality report that shows what the sonar observed and what the app reconstructed.',
+    accent: '#46dcc5',
+    accentInk: '#08685d',
+    motif: 'sonar',
+    frame: 'window',
+    frameLabel: 'Garmin Mosaic',
+    badges: ['Free and open source', 'Portable Windows app', 'No Python needed'],
+    callouts: [
+      { label: 'Reads', value: 'Garmin RSD sidescan recordings' },
+      { label: 'Writes', value: 'GeoTIFF · JSON · offline HTML report' },
+    ],
+    highlights: [
+      { value: '1', label: 'GeoTIFF mosaic and offline quality report for every recording in a batch' },
+      { value: '3', label: 'support classes mark each pixel as observed, mixed or reconstructed' },
+      { value: '5', label: 'meter depth grid, built from the soundings in the recording' },
+      { value: '0', label: 'separate Python installations needed on a 64-bit Windows PC' },
+    ],
+    pitch: {
+      lead: 'A Garmin sidescan recording holds a picture of the bottom, in a file your GIS can’t open.',
+      answer: ' Garmin Mosaic turns it into georeferenced GeoTIFFs, and shows which parts of the picture the sonar actually saw.',
+    },
+    image: {
+      src: '/products/garmin-mosaic.webp',
+      alt: 'Grayscale sidescan sonar mosaic. A pale area of stronger echoes in the upper right gives way to darker returns, and narrow diagonal lines run along the survey tracks.',
+      caption: 'Detail of the April 23 intensity mosaic. Light and dark patches show differences in the strength of the returning signal.',
+    },
+    screenshotIntro: 'Five views from Garmin Mosaic 1.0 follow three recordings from April and May, from the batch queue to the quality report.',
+    screenshots: [
+      {
+        title: 'Queue a batch of recordings',
+        src: '/products/garmin-mosaic-batch.webp', width: 972, height: 626,
+        alt: 'Garmin Mosaic with three 1.1 GB RSD recordings queued, a pixel size of 20\u00a0cm, five products selected and the files the first recording will produce.',
+        caption: 'Add files or a whole folder, then set the pixel size and products once for the batch. Select a recording to list the files it will produce before you choose Run batch.',
+      },
+      {
+        title: 'Open the finished mosaic',
+        src: '/products/garmin-mosaic-intensity.webp', width: 1340, height: 520,
+        alt: 'The April 23 intensity mosaic in the map viewer: a long strip of parallel survey lines, light gray at the left and dark at the right, with a relative dB legend and a 100\u00a0m scale bar.',
+        caption: 'The April 23 mosaic combines port and starboard returns on a 20\u00a0cm grid and covers 33.3 hectares. Brighter areas show stronger echoes, on a grayscale relative to this recording. The pixel spacing alone does not establish positional accuracy.',
+      },
+      {
+        title: 'Look for changes in texture',
+        src: '/products/garmin-mosaic-texture.webp', width: 884, height: 655,
+        alt: 'The May 6 texture layer in the map viewer: parallel survey lines with rounded ends, mostly dark, with brighter streaks along the lines.',
+        caption: 'Texture measures local variation in echo strength. Edges, shadows and changes in bottom roughness all raise it, so a bright mark alone cannot identify the material on the bottom.',
+      },
+      {
+        title: 'Read depth from the soundings',
+        src: '/products/garmin-mosaic-depth.webp', width: 960, height: 674,
+        alt: 'The May 8 depth grid in the map viewer, shaded from pale green in the shallows to dark blue, with 0.1\u00a0m contours, hillshade and a status line reading 1.09\u00a0m, interpolated, 8.57\u00a0m to the nearest sounding.',
+        caption: 'Contours at 0.1\u00a0m and hillshade show the shape of the bottom without changing the depth values. At the pointer, the status line reads 1.09\u00a0m, interpolated, with the nearest sounding 8.57\u00a0m away. Depths include no correction for tide, draft or vessel motion.',
+      },
+      {
+        title: 'Review the quality report',
+        src: '/products/garmin-mosaic-report.webp', width: 1699, height: 1429,
+        alt: 'The quality report for recording 08MAY26-1242-01.RSD, listing Preserve features, 20\u00a0cm per pixel, EPSG 32615 and 27.54 hectares rendered, with two warnings and the depth preview selected.',
+        caption: 'The report opens in a browser without an internet connection. Its tabs switch between image and depth checks, and its warnings say what to check next: here, too little overlap to estimate the boat offsets, and starboard returns that stayed near 0.73\u00a0m as the depth changed.',
+      },
+    ],
+    example: {
+      title: 'Check a depth survey before you share it',
+      description: 'The May 8 recording includes soundings, so the run can add a depth grid. Before sending the files on, check which depths the boat measured and what the quality report flagged.',
+      steps: [
+        { title: 'Add the depth grid', description: 'Select Bathymetric DEM under Products, then run the batch. For May 8, the app used 156,601 soundings to map depth on a 5\u00a0m grid, from 0.69\u00a0m to 1.40\u00a0m.' },
+        { title: 'Separate soundings from estimates', description: 'Open the depth support layer. Of the 10,115 populated cells, 2,767 contain soundings. The app interpolated the other 72.6%, up to 15.3\u00a0m from the nearest sounding.' },
+        { title: 'Read the warnings', description: 'Open the quality report in a browser, even offline. It flags a starboard echo that stayed near 0.73\u00a0m as the depth changed. With 103\u00a0m² of usable overlap, short of the 1,500\u00a0m² it needs, the app used zero offsets: check the antenna and transducer positions.' },
+      ],
+    },
+    features: [
+      { icon: 'folder-input', title: 'Convert a folder of recordings', description: 'Add files or a whole folder of RSD recordings, set the pixel size once and choose the products. Each recording gets its own mosaic, beside the recording or in a destination you choose. Stop after file leaves the rest of the queue for later.' },
+      { icon: 'scan-eye', title: 'See what the sonar observed', description: 'Repairs under the boat and across signal dropouts can fill gaps the sonar never saw. The image support layer marks every pixel as observed, mixed or reconstructed, so you can check a feature before you rely on it.' },
+      { icon: 'waves', title: 'Map depth from the same recording', description: 'When a recording includes soundings, add a 5\u00a0m depth grid with contours and hillshade. Companion layers show which cells hold a sounding and how far each estimate lies from one. Depths keep the instrument’s reference, with no tide, draft or vessel-motion correction.' },
+      { icon: 'ship', title: 'Account for the transducer position', description: 'The recording stores the GPS antenna’s position, not the transducer’s. Enter measured offsets in a boat profile, or let Auto estimate them from passes run in opposite directions. Without enough overlap, Auto uses zero and the report says so.' },
+      { icon: 'file-check', title: 'Share a report that opens offline', description: 'Each recording gets an HTML quality report with previews and warnings. Send it with the GeoTIFFs: recipients can open the maps in their GIS, or drop one onto GarminMosaic.exe to view it on a 64-bit Windows PC.' },
+      { icon: 'code', title: 'Open source, from the file reader up', description: 'Garmin Mosaic reads RSD files natively, checks each record’s CRC and skips damaged data. It writes tiled, LZW-compressed GeoTIFFs in the survey’s UTM zone. The source is on GitHub, with a command-line processor for Python users.' },
+    ],
+    download: {
+      href: 'https://github.com/geoJaSON/garmin_rsd_to_tif/releases/download/Portable/GarminMosaic.exe',
+      label: 'Download for Windows',
+      details: ['GarminMosaic.exe', 'version 1.0', '64-bit Windows'],
+      source: { label: 'Source on GitHub', href: 'https://github.com/geoJaSON/garmin_rsd_to_tif' },
+    },
+    notice: 'Garmin Mosaic is an independent project from 372 GeoMedia, LLC. Garmin does not sponsor or endorse it.',
+    inquiry: 'Put your next sidescan survey on the map.',
+  },
   {
     slug: '372-strata',
     name: '372 Strata',
@@ -477,6 +581,9 @@ export const products: Product[] = [
       ],
       note: 'For safety decisions, follow official National Weather Service warnings and local emergency guidance.',
     },
+    privacyPolicy: { label: 'Android privacy policy', href: '/products/rainsight-android-privacy' },
     inquiry: 'Which storm would you replay first?',
   },
 ];
+
+export const listedProducts = products.filter(product => product.listed);

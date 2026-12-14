@@ -4,13 +4,17 @@ import assert from 'node:assert/strict';
 // development or production server: npm run check:routes -- http://localhost:3001
 const base = new URL(process.argv[2] || 'http://localhost:3000');
 assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local server for these checks.');
-const productPaths = ['/products/372-strata', '/products/parcelwise', '/products/geofara', '/products/leveeguard', '/products/rainsight-radar'];
+// Listed products appear in the Products menu. Drafts are linked only from other drafts, so they are queued directly.
+const listedPaths = ['/products/garmin-mosaic'];
+const draftPaths = ['/products/372-strata', '/products/parcelwise', '/products/geofara', '/products/leveeguard', '/products/rainsight-radar'];
 const isProductPath = path => path === '/products' || path.startsWith('/products/');
-const queue = ['/', '/capabilities', '/work', '/about', '/talk', '/products'];
+const isDraft = path => draftPaths.includes(path);
+const queue = ['/', '/capabilities', '/work', '/about', '/talk', '/products', ...draftPaths];
 const pages = new Map();
 const titles = new Set();
 const descriptionValues = new Set();
 const productImages = new Set();
+const rainsightPrivacyPath = '/products/rainsight-android-privacy';
 const unescape = value => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#x27;', "'");
 const attribute = (tag, name) => unescape(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] || '');
 
@@ -23,6 +27,13 @@ while (queue.length) {
   const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
+  // The Android app opens this standalone document without the site's shared layout.
+  if (path === rainsightPrivacyPath) {
+    assert(response.headers.get('content-type')?.startsWith('text/html'), 'Policy is served as HTML');
+    assert(html.includes('<title>Rainsight Radar Privacy Policy</title>'), 'Rainsight policy title');
+    assert(html.includes('href="mailto:support@372geomedia.com"'), 'Privacy contact link');
+    continue;
+  }
   assert.equal((html.match(/<header\b[^>]*class="site-header"/g) || []).length, 1, `${path}: one shared header`);
   assert.equal((html.match(/<footer\b[^>]*class="site-footer"/g) || []).length, 1, `${path}: one shared footer`);
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1];
@@ -36,7 +47,7 @@ while (queue.length) {
   assert(!descriptionValues.has(description), `${path}: page-specific description`);
   descriptionValues.add(description);
   const noindex = metaTags.some(tag => attribute(tag, 'name') === 'robots' && /\bnoindex\b/i.test(attribute(tag, 'content')));
-  assert.equal(noindex, isProductPath(path), `${path}: only the unlisted products area should specify noindex`);
+  assert.equal(noindex, isDraft(path), `${path}: only product drafts should specify noindex`);
 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length, `${path}: unique DOM IDs`);
@@ -44,20 +55,25 @@ while (queue.length) {
   const images = [...main.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
   const imageLinks = new Set(images.map(tag => attribute(tag, 'src')));
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
+  if (path === '/products/rainsight-radar') {
+    assert(links.includes(rainsightPrivacyPath), 'Rainsight links to the Android privacy policy');
+  }
   for (const href of links) {
     assert(href, `${path}: no empty link destinations`);
     if (href.startsWith('#')) assert(ids.includes(href.slice(1)), `${path}: existing fragment ${href}`);
     const target = new URL(href, new URL(path, base));
     if (target.origin === base.origin) {
-      if (!isProductPath(path)) assert(!isProductPath(target.pathname), `${path}: public pages must not link to ${target.pathname}`);
+      if (!isDraft(path)) assert(!isDraft(target.pathname), `${path}: only drafts may link to the draft ${target.pathname}`);
       if (!imageLinks.has(href) && !pages.has(target.pathname)) queue.push(target.pathname);
     }
     assert(!/^https?:\/\/372geomedia\.com/.test(href), `${path}: company navigation should stay local`);
   }
   const nav = html.match(/<nav\b[^>]*aria-label="Main navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert(nav, `${path}: desktop navigation rendered`);
-  const currentLink = [...nav.matchAll(/<a\b[^>]*>/g)].map(match => match[0]).find(tag => attribute(tag, 'aria-current') === 'page');
-  if (path === '/' || isProductPath(path)) assert(!currentLink, `${path}: no unrelated active tab`);
+  const navTags = [...nav.matchAll(/<a\b[^>]*>/g)].map(match => match[0]);
+  assert(navTags.some(tag => attribute(tag, 'href') === '/products'), `${path}: Products in the main navigation`);
+  const currentLink = navTags.find(tag => attribute(tag, 'aria-current') === 'page');
+  if (path === '/') assert(!currentLink, `${path}: no unrelated active tab`);
   else assert.equal(attribute(currentLink || '', 'href'), `/${path.split('/')[1]}`, `${path}: correct active navigation`);
 
   if (isProductPath(path)) {
@@ -66,12 +82,12 @@ while (queue.length) {
     const productNav = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].find(match => attribute(match[1], 'aria-label') === navLabel);
     assert(productNav, `${path}: ${navLabel} navigation rendered`);
     const navHrefs = [...productNav[2].matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
-    for (const dest of menu ? productPaths : ['/products']) {
+    for (const dest of menu ? listedPaths : ['/products']) {
       assert(navHrefs.includes(dest), `${path}: ${navLabel} links to ${dest}`);
     }
 
     if (menu) {
-      assert.equal(images.length, productPaths.length, 'The menu includes one image per product');
+      assert.equal(images.length, listedPaths.length, 'The menu includes one image per listed product');
     } else {
       const screenshots = [...main.matchAll(/<a\b[^>]*class="screen-link"[^>]*>([\s\S]*?)<\/a>/g)];
       assert(screenshots.length >= 2, `${path}: multiple interface views`);
@@ -104,7 +120,7 @@ while (queue.length) {
 }
 
 assert.equal([...pages.keys()].filter(path => !isProductPath(path)).length, 8, 'The home page, four section pages and three work pages should be reachable.');
-assert.deepEqual(new Set([...pages.keys()].filter(isProductPath)), new Set(['/products', ...productPaths]), 'The unlisted menu and all product drafts should be reachable.');
+assert.deepEqual(new Set([...pages.keys()].filter(isProductPath)), new Set(['/products', ...listedPaths, ...draftPaths]), 'The Products menu, its listed products and every draft should be reachable.');
 for (const url of productImages) {
   const image = await fetch(url);
   assert.equal(image.status, 200, `${url}: product image is available`);
@@ -117,4 +133,4 @@ for (const path of ['/work/does-not-exist', '/products/does-not-exist', '/insigh
   assert.equal(response.status, 404, `${path}: return an actual 404 status`);
   assert((await response.text()).includes('<h1>Page not found</h1>'), `${path}: recovery heading`);
 }
-console.log(`Passed: ${pages.size} pages, unlisted product navigation, ${productImages.size} product images, metadata, fragments, email draft and 4 missing-page responses.`);
+console.log(`Passed: ${pages.size} pages, product listing and drafts, ${productImages.size} product images, metadata, fragments, email draft and 4 missing-page responses.`);

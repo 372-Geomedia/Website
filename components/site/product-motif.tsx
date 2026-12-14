@@ -241,12 +241,107 @@ function Radar() {
   );
 }
 
+/* Garmin Mosaic: sidescan swaths along a lawnmower survey, with the boat partway down its last line and depth contours around the block. */
+type Point = { x: number; y: number };
+const at = (p: Point, v: Point, k: number) => ({ x: p.x + v.x * k, y: p.y + v.y * k });
+const xy = (p: Point) => `${n(p.x)} ${n(p.y)}`;
+const survey = { x: 1040, y: 360, lines: 4, spacing: 120, half: 330, swath: 54, progress: 0.62 };
+const along = { x: Math.cos(radians(-12)), y: Math.sin(radians(-12)) };
+// Port of the first line, which runs to the right. Each later line lies one spacing to its starboard.
+const port0 = { x: along.y, y: -along.x };
+
+function surveyLine(i: number) {
+  const forward = i % 2 === 0;
+  const dir = forward ? along : { x: -along.x, y: -along.y };
+  const port = forward ? port0 : { x: -port0.x, y: -port0.y };
+  const centre = at(survey, port0, ((survey.lines - 1) / 2 - i) * survey.spacing);
+  return { dir, port, start: at(centre, dir, -survey.half) };
+}
+
+/** The boat's path, shifted toward port (or starboard, when negative), ending at the boat on the last line. */
+function surveyPath(offset: number) {
+  const turn = survey.spacing / 2;
+  let d = '';
+  for (let i = 0; i < survey.lines; i++) {
+    const { dir, port, start } = surveyLine(i);
+    const from = at(start, port, offset);
+    const length = 2 * survey.half * (i === survey.lines - 1 ? survey.progress : 1);
+    // The turn into line i: after an even line the boat turns to starboard, so port is on the outside; after an odd line it turns to port.
+    const radius = i % 2 ? turn + offset : turn - offset;
+    d += i === 0 ? `M${xy(from)}` : `A${n(radius)} ${n(radius)} 0 0 ${i % 2} ${xy(from)}`;
+    d += `L${xy(at(from, dir, length))}`;
+  }
+  return d;
+}
+
+/** A depth contour roughly parallel to the survey lines, `across` units toward starboard of the block's centre. */
+function contour(across: number, from: number, to: number, seed: number) {
+  const points: string[] = [];
+  for (let t = from; t <= to; t += 30) {
+    const wobble = Math.sin(t / 140 + seed) * 14 + Math.sin(t / 47 + seed * 2.3) * 5;
+    points.push(xy(at(at(survey, along, t), port0, -(across + wobble))));
+  }
+  return `M${points.join('L')}`;
+}
+
+// Three strips of pings on each side of the track, each with its own rhythm, leave a gap under the boat.
+const swathStrips = [
+  { offset: 13.5, dash: '1.2 1.6 .6 2.8 1.6 1.4 .5 2.2', opacity: 0.44 },
+  { offset: 29.5, dash: '.8 2.4 1.4 1.8 .5 3.2 1 1.4', opacity: 0.32 },
+  { offset: 45.5, dash: '.5 2.8 1 2 .4 3.6 .8 2.4', opacity: 0.22 },
+];
+const contours = [
+  { across: -480, from: -1150, to: 600 },
+  { across: -390, from: -1150, to: 600 },
+  { across: -300, from: -1150, to: 600 },
+  { across: -180, from: -1150, to: -510 },
+  { across: -60, from: -1150, to: -510 },
+  { across: 60, from: -1150, to: -510 },
+  { across: 180, from: -1150, to: -510 },
+  { across: 300, from: -1150, to: 600 },
+  { across: 390, from: -1150, to: 600 },
+];
+
+function Sonar() {
+  const last = surveyLine(survey.lines - 1);
+  const boat = at(last.start, last.dir, 2 * survey.half * survey.progress);
+  const planned = at(last.start, last.dir, 2 * survey.half);
+  const heading = (Math.atan2(last.dir.y, last.dir.x) * 180) / Math.PI;
+  const ahead = at(boat, last.dir, 92);
+  const label = (p: Point, text: string, anchor: 'start' | 'middle' | 'end' = 'middle') => (
+    <text x={n(p.x)} y={n(p.y)} transform={`rotate(-12 ${n(p.x)} ${n(p.y)})`} textAnchor={anchor} stroke="none" fill="currentColor" fontSize="12" letterSpacing="1.5" opacity=".8">{text}</text>
+  );
+  return (
+    <>
+      {contours.map(({ across, from, to }, i) => (
+        <path key={`contour${across}`} d={contour(across, from, to, i * 1.7)} opacity={i % 3 === 2 ? 0.28 : 0.16} />
+      ))}
+      <path d={surveyPath(0)} stroke="#151d1c" strokeWidth={survey.swath * 2} strokeOpacity=".88" />
+      <g className="pdp-motif-texture">
+        {swathStrips.flatMap(({ offset, dash, opacity }) => [1, -1].map(side => (
+          <path key={`strip${offset * side}`} d={surveyPath(offset * side)} strokeWidth="15.5" strokeDasharray={dash} strokeDashoffset={side < 0 ? 5.3 : 0} opacity={opacity} />
+        )))}
+      </g>
+      {[1, -1].map(side => <path key={`edge${side}`} d={surveyPath(survey.swath * side)} opacity=".45" />)}
+      <path d={surveyPath(0)} strokeDasharray="3 5" opacity=".55" />
+      <path d={`M${xy(boat)}L${xy(planned)}`} strokeDasharray="2 7" opacity=".45" />
+      <path d={`M${xy(at(boat, last.port, survey.swath))}L${xy(at(boat, last.port, -survey.swath))}`} strokeWidth="2.2" />
+      <circle className="pdp-motif-detail" cx={n(boat.x)} cy={n(boat.y)} r="22" strokeDasharray="2 5" opacity=".6" />
+      <path d="M0-15L10 11L0 5L-10 11Z" transform={`translate(${xy(boat)}) rotate(${n(heading + 90)})`} fill="currentColor" stroke="none" />
+      {label(at(ahead, last.port, 30), 'PORT')}
+      {label(at(ahead, last.port, -22), 'STBD')}
+      {label(at(at(survey, along, 280), port0, -256), '20 CM GRID · EPSG 32615', 'end')}
+    </>
+  );
+}
+
 const motifs: Record<ProductMotifName, () => React.JSX.Element> = {
   strata: Strata,
   parcels: Parcels,
   field: Field,
   levee: Levee,
   radar: Radar,
+  sonar: Sonar,
 };
 
 export function ProductMotif({ name, className = 'pdp-motif' }: { name: ProductMotifName; className?: string }) {
