@@ -65,7 +65,7 @@ export type Product = {
   features: (Feature & { icon: ProductIconName })[];
   /** Optional trial terms, shown as their own section before the closing call to action. */
   trial?: { title: string; description: string; steps: Feature[]; note?: string };
-  privacyPolicy?: ProductLink;
+  privacyPolicies?: ProductLink[];
   inquiryLabel?: string;
   inquiry: string;
 } & (
@@ -686,7 +686,10 @@ export const products: Product[] = [
       subject: 'Join the Rainsight Radar beta',
       body: 'Hello 372 GeoMedia,\n\nPlease add me to the Rainsight Radar beta.\n\nPlatform (desktop, Android or both): \nGoogle Play account email (Android only): ',
     },
-    privacyPolicy: { label: 'Android privacy policy', href: '/products/rainsight-android-privacy' },
+    privacyPolicies: [
+      { label: 'Android privacy policy', href: '/products/rainsight-android-privacy' },
+      { label: 'iOS privacy policy', href: '/rainsight-ios-privacy' },
+    ],
     inquiry: 'Which storm would you replay first?',
   },
 ];

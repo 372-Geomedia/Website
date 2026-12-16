@@ -7,6 +7,7 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/contact", "destination": "/talk", "permanent": true },
-    { "source": "/products/gismaster", "destination": "/products/parcelwise", "permanent": true }
+    { "source": "/products/gismaster", "destination": "/products/parcelwise", "permanent": true },
+    { "source": "/products/rainsight-ios-privacy", "destination": "/rainsight-ios-privacy", "permanent": true }
   ]
 }

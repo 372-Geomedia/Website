@@ -14,7 +14,10 @@ const pages = new Map();
 const titles = new Set();
 const descriptionValues = new Set();
 const productImages = new Set();
-const rainsightPrivacyPath = '/products/rainsight-android-privacy';
+const rainsightPolicies = new Map([
+  ['/products/rainsight-android-privacy', 'Android'],
+  ['/rainsight-ios-privacy', 'iOS'],
+]);
 const unescape = value => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#x27;', "'");
 const attribute = (tag, name) => unescape(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] || '');
 
@@ -27,11 +30,17 @@ while (queue.length) {
   const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
-  // The Android app opens this standalone document without the site's shared layout.
-  if (path === rainsightPrivacyPath) {
-    assert(response.headers.get('content-type')?.startsWith('text/html'), 'Policy is served as HTML');
-    assert(html.includes('<title>Rainsight Radar Privacy Policy</title>'), 'Rainsight policy title');
-    assert(html.includes('href="mailto:support@372geomedia.com"'), 'Privacy contact link');
+  // The mobile apps open standalone policies without the site's shared layout.
+  const platform = rainsightPolicies.get(path);
+  if (platform) {
+    assert(response.headers.get('content-type')?.startsWith('text/html'), `${path}: policy is served as HTML`);
+    assert(html.includes(`<title>Rainsight Radar Privacy Policy${platform === 'iOS' ? ' for iOS' : ''}</title>`), `${path}: policy title`);
+    assert(html.includes(`Rainsight Radar for ${platform}`), `${path}: correct platform`);
+    assert(html.includes('href="mailto:support@372geomedia.com"'), `${path}: privacy contact link`);
+    if (platform === 'iOS') {
+      assert(html.includes('App Store') && html.includes('Location Services'), 'iOS purchase and location details');
+      assert.doesNotMatch(html, /Android|Google Play/i, 'iOS policy excludes Android instructions');
+    }
     continue;
   }
   assert.equal((html.match(/<header\b[^>]*class="site-header"/g) || []).length, 1, `${path}: one shared header`);
@@ -56,7 +65,9 @@ while (queue.length) {
   const imageLinks = new Set(images.map(tag => attribute(tag, 'src')));
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
   if (path === '/products/rainsight-radar') {
-    assert(links.includes(rainsightPrivacyPath), 'Rainsight links to the Android privacy policy');
+    for (const [policyPath, platform] of rainsightPolicies) {
+      assert(links.includes(policyPath), `Rainsight links to the ${platform} privacy policy`);
+    }
   }
   if (path === '/products/372-strata') {
     const actions = [...main.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
