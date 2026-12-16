@@ -15,6 +15,7 @@ const titles = new Set();
 const descriptionValues = new Set();
 const productImages = new Set();
 const stormIcon = '/products/stormslicer-bookmarks/media/stormslicer.png';
+const stormGuide = '/products/stormslicer-guide';
 const stormLibrary = '/products/stormslicer-cases';
 const stormslicerPolicies = new Map([
   ['/products/stormslicer-android-privacy', 'Android'],
@@ -33,12 +34,47 @@ while (queue.length) {
   assert.doesNotMatch(html, /rainsight/i, `${path}: current product name and links`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
-  const stormPage = path === '/products/stormslicer-radar' || path === stormLibrary || stormslicerPolicies.has(path);
+  const stormPage = path === '/products/stormslicer-radar' || path === stormGuide || path === stormLibrary || stormslicerPolicies.has(path);
   const favicons = [...html.matchAll(/<link\b[^>]*rel="icon"[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
   assert.deepEqual(favicons, [stormPage ? stormIcon : '/logo.png'], `${path}: correct favicon`);
   if (stormPage || path === '/products') {
     assert(html.includes(`src="${stormIcon}"`), `${path}: Stormslicer app icon`);
     productImages.add(new URL(stormIcon, base).href);
+  }
+  if (path === stormGuide) {
+    assert(response.headers.get('content-type')?.startsWith('text/html'), `${path}: guide is served as HTML`);
+    const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
+    assert.match(title, /Stormslicer Radar/i, 'Guide title names the app');
+    assert.match(title, /user guide/i, 'Guide title describes the page');
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, `${path}: unique DOM IDs`);
+    const links = [...html.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
+    assert(links.includes('/products/stormslicer-radar'), 'Guide links back to Stormslicer');
+    assert(links.includes(stormLibrary), 'Guide links to the storm case library');
+    assert(links.includes('mailto:support@372geomedia.com'), 'Guide links to support');
+    for (const href of links) {
+      if (href.startsWith('#')) assert(ids.includes(href.slice(1)), `${path}: existing fragment ${href}`);
+    }
+    const styles = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
+    const scripts = [...raw.matchAll(/<script\b[^>]*>/g)].map(([tag]) => attribute(tag, 'src'));
+    for (const { urls, href, mime } of [
+      { urls: styles, href: `${stormGuide}.css`, mime: /^text\/css/ },
+      { urls: scripts, href: `${stormGuide}.js`, mime: /^(text|application)\/javascript/ },
+    ]) {
+      assert(urls.includes(href), `${path}: references ${href}`);
+      const asset = await fetch(new URL(href, base));
+      assert.equal(asset.status, 200, href);
+      assert.match(asset.headers.get('content-type') || '', mime, href);
+      assert((await asset.text()).trim(), `${href}: nonempty asset`);
+    }
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+      const src = attribute(tag, 'src');
+      assert(src, `${path}: image has a source`);
+      const image = new URL(src, new URL(path, base));
+      assert.equal(image.origin, base.origin, `${path}: guide image is hosted locally`);
+      productImages.add(image.href);
+    }
+    continue;
   }
   if (path === stormLibrary) {
     assert(html.includes('Stormslicer Radar'), 'Library names the app');
@@ -104,6 +140,7 @@ while (queue.length) {
   if (path === '/products/stormslicer-radar') {
     assert(title.includes('Stormslicer Radar'), 'Product title includes the full name');
     assert(links.some(href => href.startsWith('mailto:') && new URL(href).searchParams.get('subject') === 'Join the Stormslicer Radar beta'), 'Stormslicer beta inquiry');
+    assert(links.includes(stormGuide), 'Stormslicer links to the user guide');
     assert(links.includes(stormLibrary), 'Stormslicer links to the storm case library');
     for (const [policyPath, platform] of stormslicerPolicies) {
       assert(links.includes(policyPath), `Stormslicer links to the ${platform} privacy policy`);
@@ -196,4 +233,4 @@ for (const path of ['/work/does-not-exist', '/products/does-not-exist', '/insigh
   assert.equal(response.status, 404, `${path}: return an actual 404 status`);
   assert((await response.text()).includes('<h1>Page not found</h1>'), `${path}: recovery heading`);
 }
-console.log(`Passed: ${pages.size} pages, product listing and drafts, ${productImages.size} product images, storm bookmarks and previews, metadata, fragments, email draft and 4 missing-page responses.`);
+console.log(`Passed: ${pages.size} pages, product listing and drafts, ${productImages.size} product images, Stormslicer guide, storm bookmarks and previews, metadata, fragments, email draft and 4 missing-page responses.`);

@@ -1,0 +1,172 @@
+/* Reuse the storm case library's local fonts and radar still. */
+@font-face { font-family: Plex; src: url(stormslicer-bookmarks/fonts/ibm-plex-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: Plex; src: url(stormslicer-bookmarks/fonts/ibm-plex-sans-600.woff2) format("woff2"); font-weight: 600; font-display: swap }
+@font-face { font-family: Grotesk; src: url(stormslicer-bookmarks/fonts/space-grotesk-700.woff2) format("woff2"); font-weight: 700; font-display: swap }
+
+:root {
+  color-scheme: dark;
+  --navy: #0b1924;
+  --panel: #112533;
+  --mint: #65e6c2;
+  --ink: #f7fbfd;
+  --text: #c6d6e0;
+  --subtle: #a5bdcd;
+  --line: #2a4150;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --display: Grotesk, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  scroll-padding-top: 2rem;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--text); background: var(--navy); font: 400 1.075rem/1.62 Plex, sans-serif }
+.wrap { width: min(74rem, 100% - 2 * var(--gutter)); margin-inline: auto }
+[hidden] { display: none !important }
+a { color: var(--mint); text-underline-offset: .2em; text-decoration-thickness: 1px }
+a:hover { color: var(--ink) }
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px }
+.skip { position: absolute; top: -6rem; left: 1rem; z-index: 3; padding: .75rem; background: var(--navy) }
+.skip:focus { top: 1rem }
+button, input { font: inherit; color: inherit; border: 0; padding: 0; background: none }
+button { cursor: pointer }
+svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; flex: none }
+p, ul, ol, dl, dd, figure { margin: 0; padding: 0 }
+h1, h2, h3, .brand { margin: 0; color: var(--ink); font: 700 1em/1.12 var(--display); letter-spacing: -.04em; text-wrap: balance }
+h1 { font-size: clamp(3.4rem, 6vw, 5.2rem); letter-spacing: -.055em }
+h2 { font-size: clamp(2rem, 3.05vw, 2.8rem); margin-bottom: 1.4rem }
+h3 { font-size: clamp(1.35rem, 1.8vw, 1.65rem); margin-top: 2.1rem; letter-spacing: -.025em }
+b, strong { font-weight: 600; color: var(--ink) }
+header, .cover { border-bottom: 1px solid var(--line) }
+.masthead, .actions, .actions > *, .intro, .case-link, footer .wrap { display: flex; align-items: center }
+.masthead, .intro, footer .wrap { justify-content: space-between; gap: 1rem }
+.masthead { min-height: 4.8rem }
+.brand { font-size: 1.5rem; white-space: nowrap }
+.brand img { vertical-align: middle; margin-right: .7rem }
+.brand span, .actions svg, .actions > :hover, .case-link svg { color: var(--mint) }
+header a, nav a, .case-link, footer a { text-decoration: none }
+.actions { gap: 1.8rem; font-size: .95rem; font-weight: 600 }
+.actions > * { gap: .5rem; min-height: 44px; color: var(--ink) }
+.actions button { border: 1px solid #496271; padding: 0 .9rem; border-radius: .45rem }
+.actions button:hover { border-color: var(--mint) }
+.cover {
+  background: linear-gradient(90deg, var(--navy) 4%, #0b1924ec 36%, #0b19249c 49%, transparent 73%),
+              linear-gradient(0deg, #0b1924b0, transparent 38%),
+              url(stormslicer-bookmarks/media/milton.webp) right 31% / max(56rem, 66%) auto no-repeat;
+}
+.intro { padding-block: clamp(2.5rem, 4vw, 4rem); position: relative }
+.intro p { font-size: clamp(1.1rem, 1.48vw, 1.35rem); max-width: min(36ch, 46vw); line-height: 1.45; margin-top: .7rem; text-wrap: pretty; color: #e0ebf2 }
+.intro .platforms { color: var(--mint); margin-top: 1.45rem; font-size: .91rem; font-weight: 600; letter-spacing: .025em }
+.platforms span { margin-inline: .28rem }
+.case-link { position: absolute; bottom: 1.5rem; right: 0; font-weight: 600; font-size: .94rem; gap: .6rem; padding: .62rem 1rem; background: #08151fef; color: var(--ink); border-radius: 2rem; border: 1px solid #ffffff57 }
+.case-link:hover { border-color: var(--mint); color: var(--mint) }
+
+.layout { display: grid; grid-template-columns: 16.5rem minmax(0,1fr); gap: clamp(2.5rem, 6.2vw, 6rem); padding-block: clamp(2.5rem, 4vw, 4rem) }
+nav { position: sticky; top: 1.5rem; align-self: start; font-size: .965rem; line-height: 1.35; max-height: calc(100vh - 3rem); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain }
+.label { font-weight: 600; letter-spacing: .13em; font-size: .8rem; text-transform: uppercase; color: var(--subtle) }
+.search { display: flex; gap: .65rem; align-items: center; border-radius: .45rem; border: 1px solid #496271; color: var(--subtle); padding: 0 .85rem; min-height: 2.9rem; margin: 1rem 0 1.2rem }
+.search:focus-within { border-color: var(--mint); outline: 1px solid var(--mint); outline-offset: -2px }
+input { min-width: 0; width: 100%; color: var(--ink); font-size: 1rem }
+input:focus-visible { outline: none }
+input::placeholder { color: var(--subtle) }
+nav ol, nav ul { list-style: none; counter-reset: topic }
+nav li { counter-increment: topic }
+nav a { display: flex; align-items: baseline; gap: .9rem; color: var(--text); min-height: 2.75rem; padding: .72rem .7rem }
+nav a:focus-visible, #toggle:focus-visible { outline-offset: -3px }
+nav ol a { border-left: 2px solid var(--line) }
+nav ol a::before { content: counter(topic, decimal-leading-zero); color: var(--subtle); font: .78rem var(--mono) }
+nav a[aria-current], nav a[aria-current]::before, nav a:hover { color: var(--mint) }
+nav a[aria-current] { border-color: var(--mint); background: linear-gradient(90deg, #65e6c217, transparent); font-weight: 600 }
+nav .back { color: var(--subtle); font-size: .9rem; margin-top: 1rem }
+#status { color: var(--subtle); font-size: .9rem }
+#results a { border-bottom: 1px solid var(--line) }
+
+article { min-width: 0; overflow-wrap: anywhere }
+section + section { margin-top: 3.4rem; border-top: 1px solid var(--line); padding-top: 3.4rem; scroll-margin-top: -2rem }
+article p { max-width: 75ch; text-wrap: pretty }
+article * + p { margin-top: .9rem }
+.first { display: grid; grid-template-columns: minmax(0,1fr) 26%; gap: 7%; align-items: start }
+.steps { list-style: none; margin: 1.35rem 0; counter-reset: step }
+.steps li { padding-left: 2.6rem; position: relative; counter-increment: step }
+.steps li + li { margin-top: 1.1rem }
+.steps li::before { position: absolute; left: 0; top: .05rem; content: counter(step); color: var(--mint); border: 1px solid #65e6c267; border-radius: 50%; font: 600 .94rem/1.65rem Plex, sans-serif; width: 1.65rem; text-align: center; background: #65e6c20d }
+aside { padding: 1rem 1.25rem; border-left: 3px solid #ffc787; background: #ffc7870c; margin-top: 1.8rem; color: #eadfd4; font-size: 1rem }
+.reference { display: grid; grid-template-columns: minmax(8.9rem, 21%) 1fr; margin-block: 1.45rem; border-bottom: 1px solid var(--line); font-size: 1rem }
+dt, dd { padding: .8rem 0; border-top: 1px solid var(--line) }
+dt { font-weight: 600; padding-right: .75rem; color: var(--mint) }
+kbd, code { color: var(--ink); font: .92em var(--mono) }
+kbd { padding: .17rem .3rem; background: var(--panel); border: 1px solid #48606e; border-radius: .28rem; white-space: nowrap }
+figure { margin-top: 1.55rem }
+figure > a { display: block; cursor: zoom-in }
+figure img { display: block; width: 100%; height: auto; border-radius: .65rem; border: 1px solid #3b5363 }
+figure a:hover img { border-color: var(--mint) }
+figcaption { line-height: 1.5; font-size: .91rem; margin-top: .65rem; color: var(--subtle); text-wrap: pretty }
+figcaption a { white-space: nowrap }
+.phone { margin: 0; max-width: 14rem }
+.phone img { border-radius: 1rem; box-shadow: 0 10px 36px #0003 }
+.phone figcaption { text-align: center }
+footer { border-top: 1px solid var(--line); font-size: .9rem; color: var(--subtle) }
+footer .wrap { flex-wrap: wrap; padding-block: 1.75rem }
+footer span a { color: inherit; text-decoration: underline }
+
+@media (max-width: 65rem) {
+  :root { --gutter: 4vw }
+  .layout { grid-template-columns: 15rem minmax(0,1fr); gap: 2rem }
+  .first { gap: 5%; grid-template-columns: minmax(0,1fr) 32% }
+  .cover { background-size: auto, auto, 80% auto; background-position: center, center, 180% 33% }
+}
+@media (max-width: 54rem) {
+  :root { --gutter: 5vw; scroll-padding-top: 4.6rem }
+  .layout { display: block; padding-top: 0 }
+  nav { position: static; max-height: none; margin: 0 calc(-1 * var(--gutter)) 2rem; border-bottom: 1px solid var(--line); background: var(--navy); overflow: visible }
+  nav:has(#toggle:not([hidden])) { position: sticky; top: 0; z-index: 2 }
+  #topics { padding: 1rem var(--gutter); max-height: 65vh; overflow-y: auto; overscroll-behavior: contain }
+  #toggle:not([hidden])[aria-expanded=false] + #topics { display: none }
+  #toggle { display: flex; align-items: center; width: 100%; padding: .9rem var(--gutter); gap: .6rem; color: var(--mint); font-weight: 600; min-height: 3.5rem }
+  #toggle span { color: var(--text); margin-left: auto; font-weight: 400; font-size: .89rem }
+  .actions { gap: 1rem }
+  .actions button span, .label { display: none }
+  .search { margin-top: 0 }
+  .intro p { max-width: 54vw }
+  .intro .platforms { max-width: none }
+  .cover { background-size: auto, auto, 48rem auto; background-position: center, center, left 24vw top 31% }
+  .first { grid-template-columns: minmax(0, 1fr) 30% }
+  section + section { margin-top: 2.5rem; padding-top: 2.5rem; scroll-margin-top: -1.25rem }
+}
+@media (max-width: 38rem) {
+  body { font-size: 1.025rem }
+  .masthead { min-height: 4rem; flex-wrap: wrap; gap: .4rem }
+  .brand { font-size: 1.23rem }
+  .brand img { width: 32px; height: 32px; margin-right: .45rem }
+  .actions button { padding-inline: .72rem }
+  .actions a { display: none }
+  .cover { background-size: auto, auto, 37rem auto; background-position: center, center, left 15vw top 37%; background-image: linear-gradient(90deg, var(--navy), #0b1924b5 57%, #0b192429), linear-gradient(0deg, #0b1924c7, transparent), url(stormslicer-bookmarks/media/milton.webp) }
+  .intro { display: block; padding-block: 2rem 1.6rem }
+  .intro p { max-width: 29ch }
+  .intro .platforms { margin-top: .85rem; font-size: .85rem }
+  .case-link { position: static; margin-top: 1.4rem; width: fit-content; min-height: 44px }
+  .first { display: block }
+  .phone { margin: 1.75rem auto 0 }
+  .reference:not(.keys) { display: block }
+  .reference:not(.keys) dt { padding-bottom: .2rem }
+  .reference:not(.keys) dd { padding-top: 0; border: none }
+  .keys { grid-template-columns: 42% 1fr }
+  .steps li { padding-left: 2.35rem }
+  footer .wrap { flex-direction: column; align-items: start }
+}
+@media print {
+  :root { color-scheme: light; --navy: white; --ink: black; --text: #171717; --mint: #0a5147; --line: #999; --subtle: #333 }
+  .wrap { width: 100% }
+  body { font-size: 11pt; line-height: 1.4 }
+  .layout, .intro, .first { display: block; padding-block: 1rem }
+  .actions, nav, .case-link, .skip, .phone, footer > .wrap > a, figcaption a { display: none }
+  .cover, kbd { background: none }
+  .intro p, aside { color: var(--text); max-width: none }
+  h1 { font-size: 28pt }
+  h2 { font-size: 20pt }
+  h3 { font-size: 14pt }
+  h1, h2, h3 { break-after: avoid }
+  section + section { padding-top: 1.5rem; margin-top: 1.5rem }
+  figure, li, .reference { break-inside: avoid }
+  figure img { max-width: 75%; margin-inline: auto }
+  .reference { font-size: 10pt }
+  dt, dd { padding-block: .4rem }
+}

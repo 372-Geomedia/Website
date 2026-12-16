@@ -67,7 +67,7 @@ export type Product = {
   features: (Feature & { icon: ProductIconName })[];
   /** Optional trial terms, shown as their own section before the closing call to action. */
   trial?: { title: string; description: string; steps: Feature[]; note?: string };
-  caseLibrary?: ProductLink;
+  resources?: ProductLink[];
   privacyPolicies?: ProductLink[];
   inquiryLabel?: string;
   inquiry: string;
@@ -684,7 +684,10 @@ export const products: Product[] = [
       ],
       note: 'For safety decisions, follow official National Weather Service warnings and local emergency guidance.',
     },
-    caseLibrary: { label: 'Storm case library', href: '/products/stormslicer-cases' },
+    resources: [
+      { label: 'User guide', href: '/products/stormslicer-guide' },
+      { label: 'Storm case library', href: '/products/stormslicer-cases' },
+    ],
     // Android testers are added in Google Play by the email of their Google account.
     beta: {
       label: 'Join the beta',

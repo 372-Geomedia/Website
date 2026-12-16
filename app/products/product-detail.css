@@ -172,6 +172,8 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 .pdp-arrow-down { rotate: 90deg; }
 .pdp-actions .text-link,
 .pdp-cta-actions .text-link { border-bottom: 1px solid #ffffff40; }
+.pdp-resources { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.pdp-resources .text-link { gap: .7rem; }
 
 /* Download links: the arrow points down and nudges down on hover. The note takes its own line. */
 .pdp .pdp-download svg { transition: translate 180ms; }

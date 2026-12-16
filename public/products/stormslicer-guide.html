@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1924">
+  <title>Stormslicer Radar User Guide · 372 GeoMedia</title>
+  <meta name="description" content="Choose a radar, replay Hurricane Milton, compare scans, draw a cross-section and troubleshoot Stormslicer Radar on desktop, iPhone, iPad and Android.">
+  <link rel="canonical" href="https://www.372geomedia.com/products/stormslicer-guide">
+  <link rel="icon" href="/products/stormslicer-bookmarks/media/stormslicer.png">
+  <link rel="stylesheet" href="/products/stormslicer-guide.css">
+  <script src="/products/stormslicer-guide.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#start">Skip to the instructions</a>
+  <header>
+    <div class="wrap masthead">
+      <a class="brand" href="/products/stormslicer-radar"><img src="/products/stormslicer-bookmarks/media/stormslicer.png" alt="" width="40" height="40">Stormslicer <span>Radar</span></a>
+      <div class="actions">
+        <a href="/products/stormslicer-cases"><span>Storm case library</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        <button id="print" type="button" hidden aria-label="Print guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3m-12-4h12v8H6zM17 11h1"/></svg><span>Print guide</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="cover">
+      <div class="wrap intro">
+        <div>
+          <h1>User guide</h1>
+          <p>Follow live radar, replay a past storm and see how the echoes change with height.</p>
+          <p class="platforms">Desktop <span>·</span> iPhone &amp; iPad <span>·</span> Android</p>
+        </div>
+        <a class="case-link" href="#milton">Replay Hurricane Milton <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
+      </div>
+    </div>
+    <div class="wrap layout">
+      <nav aria-label="Guide contents" id="contents">
+        <button id="toggle" type="button" aria-controls="topics" aria-expanded="false" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          Contents <span></span>
+        </button>
+        <div id="topics">
+          <p class="label">In this guide</p>
+          <label class="search" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" aria-label="Search the guide" placeholder="Search the guide" autocomplete="off">
+          </label>
+          <ol>
+            <li><a href="#start">Quick start</a></li>
+            <li><a href="#radar">Radar products &amp; 2-up</a></li>
+            <li><a href="#replay">Replay &amp; bookmarks</a></li>
+            <li><a href="#map">Map &amp; location</a></li>
+            <li><a href="#layers">Layers &amp; alerts</a></li>
+            <li><a href="#reports">Storm cells &amp; reports</a></li>
+            <li><a href="#volume">3D &amp; cross-sections</a></li>
+            <li><a href="#profiles">Sounding &amp; Tropical</a></li>
+            <li><a href="#settings">Settings &amp; shortcuts</a></li>
+            <li><a href="#help">Troubleshooting</a></li>
+          </ol>
+          <p id="status" role="status"></p>
+          <ul id="results"></ul>
+          <a class="back" href="#top">Back to top ↑</a>
+        </div>
+      </nav>
+      <article>
+        <section id="start">
+          <h2>Watch your first radar loop</h2>
+          <div class="first">
+            <div>
+              <p>Connect to the internet and open Stormslicer Radar. You can start with a station name and leave location access off.</p>
+              <ol class="steps">
+                <li><strong>Pick a station.</strong> In <b>Stations</b>, search by name or ID, such as <b>KTBW</b> for Tampa Bay. Select the result. Or choose <b>Nearest to me</b> for a one-time location check.</li>
+                <li><strong>Choose REF.</strong> Select <b>Super-Res Base Reflectivity</b> and the lowest available tilt, usually <b>0.5°</b>. Match the colors to the legend. Higher dBZ means a stronger echo.</li>
+                <li><strong>Press Play.</strong> Watch the latest scans in a loop. Pause and drag the slider to a particular scan. Select <b>Live</b> to follow new scans as they arrive.</li>
+              </ol>
+              <p><b>On a phone</b>, use the top-right menu for panels and settings. Tap the product name to change it. <b>Time…</b> on the playback bar holds speed, review and bookmark controls.</p>
+            </div>
+            <figure class="phone">
+              <a href="/products/stormslicer-guide-phone.png"><img src="/products/stormslicer-guide-phone.png" width="420" height="880" alt="Phone replay at KTBW. Station and product are at the top, with the color legend, Play, Live and Time at the bottom."></a>
+              <figcaption>Hurricane Milton in Review. <a href="#milton">Try this case</a>.</figcaption>
+            </figure>
+          </div>
+          <aside>During severe weather, follow official National Weather Service warnings and local emergency guidance. Never rely on Stormslicer alone.</aside>
+        </section>
+
+        <section id="radar">
+          <h2>Choose a radar product</h2>
+          <p>The station ID at the top reopens the station list. The row below it controls what the map shows. A higher antenna tilt samples higher air at the same distance. A dimmed tilt has no scans available for that product and time window.</p>
+          <dl class="reference">
+            <dt>REF</dt><dd>Reflectivity shows echo strength in dBZ. Start here to see the shape and movement of a storm.</dd>
+            <dt>VEL</dt><dd>Base velocity shows motion along the radar beam in knots. Negative values move toward the radar and positive values move away.</dd>
+            <dt>SRV</dt><dd>Storm-relative velocity removes the selected storm motion. Check the motion source in the legend before comparing cells.</dd>
+            <dt>ZDR, CC, KDP</dt><dd>Dual-polarization products show differences in reflectivity, the similarity of the returned signals and the change in differential phase per kilometer.</dd>
+            <dt>HCA</dt><dd>Hydrometeor classification estimates the type of material in the beam. Read the category in the legend.</dd>
+            <dt>ET, VIL</dt><dd>Echo Tops shows how high echoes reach. Vertically Integrated Liquid estimates the liquid water in a column of air.</dd>
+            <dt>1HR, STP</dt><dd>Radar estimates of precipitation in inches over the last hour or the storm so far.</dd>
+          </dl>
+          <p>For a wider view of the contiguous United States, choose a <b>National mosaic</b>. Return to a station product to select individual tilts.</p>
+          <h3 id="compare">Compare two scans with 2-up</h3>
+          <p>Choose <b>REF</b>, then <b>2-up</b>. Use the top controls for the first map and select <b>VEL</b> on the second. On a small screen, tap <b>Pane 2</b> to reveal its controls. Try the same tilt on both maps.</p>
+          <p>Pan either map or drag the shared playback slider. Read both timestamps. The second pane uses the nearest available scan and leaves a gap if it is more than ten minutes away. Select <b>2-up</b> again to close it.</p>
+          <figure>
+            <a href="/products/stormslicer-reflectivity-velocity.webp"><img loading="lazy" src="/products/stormslicer-reflectivity-velocity.webp" width="2310" height="1333" alt="Linked Oklahoma radar maps with reflectivity at 0.5 degrees on the left and velocity at 2.4 degrees on the right."></a>
+            <figcaption>Here the panes use different tilts. The velocity scan came 1 minute 58 seconds earlier. <a href="/products/stormslicer-reflectivity-velocity.webp">View full size</a></figcaption>
+          </figure>
+        </section>
+
+        <section id="replay">
+          <h2>Replay a storm and save a case</h2>
+          <p>Scan times use Coordinated Universal Time (UTC). A time ending in <b>Z</b> is UTC. Check the date as well as the hour when converting from local time.</p>
+          <h3 id="milton">Replay Hurricane Milton</h3>
+          <ol class="steps">
+            <li>Select <b>KTBW</b>, then <b>REF</b> at <b>0.5°</b>. Open <b>Review time…</b> in the playback bar. On a phone, tap <b>Time…</b> first.</li>
+            <li>Set <b>End time (UTC)</b> to <b>10 October 2024, 00:57</b>. Choose <b>Previous 1 hour</b>, then <b>Load history</b>. The interval starts at 23:57 UTC on October 9.</li>
+            <li>Drag the slider back to about <b>00:27 UTC</b>. Zoom in near Sarasota on Florida’s Gulf Coast. Step forward one scan at a time to see the eye cross the coast.</li>
+          </ol>
+          <p>For another event, choose <b>Reviewing…</b> to change the end time or use <b>Custom start time</b> for an interval up to seven days. Select <b>Live</b> when you’re done.</p>
+          <h3 id="bookmarks">Open or share a bookmark</h3>
+          <p>Download a case from the <a href="/products/stormslicer-cases">storm case library</a>. In Stormslicer, close the Stations panel and choose <b>Bookmarks…</b> under the playback controls. Select <b>Choose file…</b> and pick the <code>.stormslicer.json</code> file, or paste the bookmark text. Select <b>Open case</b>, then <b>Play</b>.</p>
+          <p>To share your own view, pause on a scan and open <b>Bookmarks…</b>. Choose <b>Copy bookmark</b> or <b>Save case file</b>. The bookmark records your view, including the comparison pane or slice. It reopens paused in Review and downloads scans from the archives, so you’ll need a connection.</p>
+        </section>
+
+        <section id="map">
+          <h2>Read the map at a point</h2>
+          <p>Drag to pan and pinch or scroll to zoom. Select <b>Map</b> for buttons to move, zoom, tilt and rotate the view. <b>Reset orientation</b> returns to a flat, north-up map. Map tilt changes your viewpoint. The antenna tilt beside the radar product changes the scan.</p>
+          <h3 id="inspect">Inspect a location</h3>
+          <p>Point at the map or tap it for a reading. For a text reading, center the spot and choose <b>Map → Read center</b>. With station reflectivity selected, look for the beam height and the distance from the radar. Turn on <b>Layers → Rings</b> to mark 25, 50 and 100 nautical miles.</p>
+          <p>Select <b>Inspect</b> and pick a point to see alerts and nearby reports. With station <b>REF</b>, select a reading in <b>Reflectivity history</b> to jump to that scan. Right-click or long-press the map for more options, including <b>Switch to the nearest radar</b>.</p>
+          <h3 id="location">Set Home or show your location</h3>
+          <p>Right-click or long-press a point and choose <b>Set as home</b> or <b>Move home here</b>. Select <b>At home</b> to inspect it later. You can also enter coordinates in <b>Settings → Home location</b>.</p>
+          <p><b>My location</b> (or <b>Locate</b>) marks your device without changing Home or your radar station. To stop updates, open the marker and choose <b>Hide my location</b>.</p>
+        </section>
+
+        <section id="layers">
+          <h2>Read layers and alerts</h2>
+          <p>Use <b>Layers</b> on the main map. On a phone or in a split view, tap <b>Layers</b> to reveal the switches. Turn on one layer at a time and check its legend for the time covered.</p>
+          <h3 id="warnings">Watches, warnings and outlooks</h3>
+          <p>Open the alert counts at the top or choose <b>Watches &amp; warnings</b> from the phone menu. Select an entry to see the area, timing and available bulletin details. Some alerts cover named zones without a polygon on the map.</p>
+          <p>In <b>Review</b>, watch outlines and warning polygons follow the displayed time. Archived watches show the original outline. Local coverage can change after issuance.</p>
+          <p>In <b>Live</b>, turn on <b>SPC D1</b> for the Storm Prediction Center’s Day 1 outlook. Choose the overall category or the tornado, hail or wind probabilities. Use <b>Inspect</b> to check a particular point. Open <b>MCD</b> or <b>Discussions</b> for available mesoscale discussions.</p>
+          <h3 id="estimates">Hail, rotation and rainfall</h3>
+          <p>Pause playback to load NOAA’s Multi-Radar Multi-Sensor (MRMS) estimates for the contiguous United States. Check the interval on the legend before comparing a layer to a single scan.</p>
+          <dl class="reference">
+            <dt>Hail swath</dt><dd>Maximum estimated hail diameter over the preceding hour. Adjust <b>Minimum size</b> to hide smaller estimates, then <a href="#hail">check a report</a>.</dd>
+            <dt>Rotation</dt><dd>Peak low-level wind shear over 30 or 60 minutes. Rotation alone cannot confirm a tornado.</dd>
+            <dt>Rainfall</dt><dd>Radar-estimated accumulation in inches. Select a duration from 1 to 72 hours.</dd>
+          </dl>
+          <h3 id="lightning">Lightning in Live</h3>
+          <p>Select <b>Live</b>, then turn on <b>Lightning</b>. Choose the source in <b>Settings → Feed connectors</b>. NOAA nowCOAST shows 15-minute strike density. GOES GLM shows satellite-detected flashes near the radar. Lightning hides while you play a loop, hold a frame or review the archive.</p>
+        </section>
+
+        <section id="reports">
+          <h2>Follow a cell or check a report</h2>
+          <p>Open <b>Layers → Map key</b> to identify the symbols. Diamonds are tracked cells, squares are local storm reports and circles are mPING observations.</p>
+          <h3 id="cells">Follow a storm cell</h3>
+          <p>Enable <b>SCIT</b> in Layers and then <b>Motion</b>. Select a moving cell on the map or in <b>SCIT</b> (<b>Storm cells</b> on a phone). The 10, 20 and 30 minute markers assume the cell continues at the same speed and heading.</p>
+          <p>Choose <b>Follow storm</b> to keep the cell centered. In Review, pause first, then play or scrub. Look for changes in peak reflectivity, echo top and hail estimates. Choose <b>Stop following</b> to release the map. To adjust <b>SRV</b> separately, select <b>Use this cell’s motion</b>.</p>
+          <h3 id="hail">Check a hail report against radar</h3>
+          <ol class="steps">
+            <li>Turn on <b>LSR</b> in Layers. Open <b>LSR</b> or <b>Storm reports</b> from the top menu. Filter by type and area, then select a report.</li>
+            <li>Choose <b>Show radar at report time</b>. If the report falls outside the live loop, Stormslicer opens an archive window. Compare the report time with the actual scan time.</li>
+            <li>Pause and turn on <b>Hail swath</b>. Compare the reported size at that location with the estimate for the hour. Choose <b>Inspect location</b> to view the reflectivity history.</li>
+          </ol>
+          <figure>
+            <a href="/products/stormslicer-hail-report.webp"><img loading="lazy" src="/products/stormslicer-hail-report.webp" width="2145" height="1268" alt="A hail report at Oakwood beside an orange one-hour hail swath and the reflectivity map."></a>
+            <figcaption>At Oakwood, Oklahoma, the report lists 1.75-inch hail. The closest radar scan came 51 seconds later. <a href="/products/stormslicer-hail-report.webp">View full size</a></figcaption>
+          </figure>
+          <h3 id="mping">View or send an mPING observation</h3>
+          <p>With mPING access, turn on <b>Layers → mPING</b> in Live for recent observations. Check access in <b>Settings → Feed connectors</b>.</p>
+          <p>To contribute, select <b>mPING report</b>, pick your point or use your location, and choose what you observed. Review the coordinates and UTC time. <b>Send to mPING</b> shares the observation, time and location with the University of Oklahoma after you consent. Even <b>Test</b> sends a real report. Cancel to practice. If delivery is uncertain, avoid sending a duplicate.</p>
+        </section>
+
+        <section id="volume">
+          <h2>See a storm in 3D</h2>
+          <p>Choose a station, pause on a scan and select <b>3D</b>. Wait for the full set of radar tilts (the Level II volume) to load. On a phone, reopen <b>Layers</b> to see the 3D controls. Rotate and tilt with <b>Map</b>, a right-button drag or two fingers.</p>
+          <h3 id="field">Choose a field and a view</h3>
+          <p>Start with reflectivity. <b>Volume</b> draws translucent echoes, <b>Surface</b> outlines a chosen strength and <b>Max</b> shows the strongest echo along each line of sight. Lower <b>Above</b> or <b>Surface</b> to include weaker echoes. <b>Height</b> stretches the drawing vertically without changing the measurements.</p>
+          <p>The 3D view and cross-section share a field selector separate from the ground map. Depending on the scan, choose reflectivity, velocity, ZDR, CC or differential phase (ΦDP). Velocity here is raw radial velocity and may wrap to the opposite sign. Turn off <b>Ground scan</b> to read the echo aloft.</p>
+          <h3 id="section">Draw a vertical cross-section</h3>
+          <ol class="steps">
+            <li>Select <b>Section</b> with or without 3D open. Pick a starting point A on one side of a storm, then an endpoint B on the other.</li>
+            <li>Read the lower chart from A to B. The horizontal axis is distance from A in nautical miles. The vertical axis shows thousands of feet above the radar.</li>
+            <li>Touch or point at the chart to locate that reading on the map. Step through the scans to see the storm move across the same line.</li>
+          </ol>
+          <figure>
+            <a href="/products/stormslicer-3d-section.webp"><img loading="lazy" src="/products/stormslicer-3d-section.webp" width="2205" height="1328" alt="A line between A and B cuts through the middle of three storms in a 3D radar volume. A vertical plot of the same slice appears below."></a>
+            <figcaption>The A–B line cuts through 34 nautical miles of an Oklahoma storm. <a href="/products/stormslicer-3d-section.webp">View full size</a></figcaption>
+          </figure>
+          <h3 id="area">Isolate an area</h3>
+          <p>In <b>3D</b>, choose <b>Inspect area</b> and pick two opposite corners. Adjust the minimum and maximum, then read the peak, highest matching sample and height profile. <b>Full dBZ range</b> reveals all measured reflectivity inside the area. <b>Show full volume</b> removes the box.</p>
+        </section>
+
+        <section id="profiles">
+          <h2>Soundings and tropical forecasts</h2>
+          <p>Open <b>Sounding</b> or <b>Tropical</b> in the top bar or the phone’s navigation menu. When reviewing a past storm, pause on the time you want to examine.</p>
+          <h3 id="sounding">Read a vertical profile</h3>
+          <p>Choose <b>Observed balloon</b> for a nearby launch. Check its station and launch time. Alternatively, choose <b>GFS model → Choose map point</b>, then select a spot. Check the model grid coordinates, run and valid time shown in the panel.</p>
+          <p>Start with <b>Summary</b> and expand a topic to see its measurements. Use <b>Skew-T</b> for temperature and dewpoint with height, or <b>Hodograph</b> for changes in wind direction and speed.</p>
+          <h3 id="tropical">Compare hurricane forecasts</h3>
+          <p>In <b>Tropical</b>, select a cyclone. Use <b>Fit track</b> to recenter. Enable <b>Wind radii</b> and select a forecast time to see available 34, 50 and 64 knot wind extents. The cone describes uncertainty in the center track. Hazards can extend beyond it.</p>
+          <p>Try the <a href="#milton">Milton replay</a> near 00:29 UTC. Choose Milton, then <b>Compare with earlier forecast</b>. Compare the solid and dashed tracks at the same <b>Valid UTC</b>. A dash in the comparison table means a value is unavailable.</p>
+          <figure>
+            <a href="/products/stormslicer-milton-advisories.webp"><img loading="lazy" src="/products/stormslicer-milton-advisories.webp" width="1250" height="863" alt="Hurricane Milton near Tampa Bay, with a solid blue forecast track and an earlier dashed gold track."></a>
+            <figcaption>Hurricane Milton in advisories 19A and 17. Compare where the two forecasts place the center at the same time. <a href="/products/stormslicer-milton-advisories.webp">View full size</a></figcaption>
+          </figure>
+        </section>
+
+        <section id="settings">
+          <h2>Settings and shortcuts</h2>
+          <p>Open the gear icon or select <b>Settings</b> from the phone menu. In <b>Radar</b>, change the reflectivity or velocity palette, adjust opacity and smoothing, or choose 5 to 20 loop frames. The reflectivity palette also applies to 3D and cross-sections.</p>
+          <h3 id="keys">Keyboard and accessibility</h3>
+          <p>Under <b>Accessibility</b>, increase the font size or contrast, reduce motion or turn off single-character shortcuts. Open <b>Keyboard shortcuts</b> in Settings for the full list.</p>
+          <dl class="reference keys">
+            <dt><kbd>Space</kbd></dt><dd>Play or pause.</dd>
+            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Step backward or forward. When the map has focus, arrows pan it instead.</dd>
+            <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Change antenna tilt.</dd>
+            <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Jump to the first frame or return to Live.</dd>
+            <dt><kbd>I</kbd> <kbd>S</kbd></dt><dd>Inspect a point or open Sounding.</dd>
+            <dt><kbd>D</kbd> <kbd>A</kbd> <kbd>X</kbd></dt><dd>Toggle 3D, select a 3D area or draw a cross-section.</dd>
+            <dt><kbd>Enter</kbd></dt><dd>Read the focused map’s center or place a point there while drawing.</dd>
+            <dt><kbd>Shift</kbd> + <kbd>F10</kbd></dt><dd>Open the point menu at the center of the focused map.</dd>
+            <dt><kbd>?</kbd></dt><dd>Show keyboard shortcuts.</dd>
+          </dl>
+          <h3 id="license">Desktop trial and activation</h3>
+          <p>The desktop trial runs for ten consecutive days from first launch. Check <b>Settings → License</b> for the end date. Choose <b>Enter key</b> during the trial or use <b>Unlock Stormslicer</b> afterward. Connect to the internet, enter your key and select <b>Activate</b>. Mobile apps open without a desktop key.</p>
+        </section>
+
+        <section id="help">
+          <h2>Troubleshooting</h2>
+          <h3 id="empty">The map is blank or says “No scans”</h3>
+          <p>Check your connection, station and scan time. Choose <b>Live</b> for current radar, then <b>REF</b> at the lowest available tilt. Check <b>Radar opacity</b> and turn the <b>Noise filter</b> off in Settings. If a request failed, use the retry control in the notice.</p>
+          <p>For an older storm, try another tilt or station. Ground products (Level III) and full volumes (Level II) come from separate archives. Try <b>3D</b> or <b>Section</b> even when the ground scan is missing. With no ground scans, the slider still moves the review clock.</p>
+          <h3 id="clock">The scan time differs from the time I chose</h3>
+          <p>Stormslicer selects the nearest available ground scan. Check the time offset beside the playback slider. Several ground scans can share one 3D volume. The volume label shows when that scan started. Select <b>Live</b> to release a held time.</p>
+          <h3 id="slow">3D is slow or unavailable</h3>
+          <p>In the 3D controls, set <b>Quality</b> to <b>Fast</b> and try a shorter loop. If the map works but 3D is unavailable, try <b>Section</b> on its own. Close both views when you finish to free memory.</p>
+          <p>If you see <b>Map graphics unavailable</b>, check hardware acceleration and update the graphics driver or system WebView. Choose <b>Retry map</b>. You can still open alerts and reports while the map is unavailable.</p>
+          <h3 id="support">Report a problem</h3>
+          <p>Open the information icon or choose <b>About</b> in the phone menu. In <b>Support</b>, choose <b>Report a bug</b>. Review the email draft with the app version, platform and radar view, then add the steps that caused the problem. If your email app doesn’t open, write to <a href="mailto:support@372geomedia.com">support@372geomedia.com</a>.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="/products/stormslicer-radar">← Stormslicer Radar</a>
+      <span>NOAA NEXRAD via Unidata · Maps © <a href="https://carto.com/attributions">CARTO</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
