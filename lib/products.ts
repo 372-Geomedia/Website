@@ -26,6 +26,8 @@ export type ProductMotifName = 'strata' | 'parcels' | 'field' | 'levee' | 'radar
 export type Product = {
   slug: string;
   name: string;
+  /** App artwork shared by the product labels and the product page favicon. */
+  appIcon?: string;
   /**
    * Listed products appear in the Products menu and in search results. The rest are
    * drafts: reachable by URL, set to noindex and linked only from other drafts.
@@ -573,6 +575,7 @@ export const products: Product[] = [
   {
     slug: 'stormslicer-radar',
     name: 'Stormslicer Radar',
+    appIcon: '/products/stormslicer-bookmarks/media/stormslicer.png',
     listed: true,
     category: 'Weather radar',
     summary: 'Watch live radar or replay a past storm, with storm tracks, hail reports and hurricane advisories on one map.',

@@ -86,6 +86,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 .pdp-hero a:focus-visible { outline-color: #fff; }
 .pdp-hero .eyebrow { color: #c1cabe; }
 .pdp-hero .red-square { background: #e06455; }
+.pdp-hero .product-app-icon { width: clamp(3rem, 4.5vw, 4rem); height: auto; }
 
 .pdp-hero-grid {
   display: grid;

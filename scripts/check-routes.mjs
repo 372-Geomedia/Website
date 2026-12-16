@@ -14,6 +14,7 @@ const pages = new Map();
 const titles = new Set();
 const descriptionValues = new Set();
 const productImages = new Set();
+const stormIcon = '/products/stormslicer-bookmarks/media/stormslicer.png';
 const stormLibrary = '/products/stormslicer-cases';
 const stormslicerPolicies = new Map([
   ['/products/stormslicer-android-privacy', 'Android'],
@@ -32,6 +33,13 @@ while (queue.length) {
   assert.doesNotMatch(html, /rainsight/i, `${path}: current product name and links`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
+  const stormPage = path === '/products/stormslicer-radar' || path === stormLibrary || stormslicerPolicies.has(path);
+  const favicons = [...html.matchAll(/<link\b[^>]*rel="icon"[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
+  assert.deepEqual(favicons, [stormPage ? stormIcon : '/logo.png'], `${path}: correct favicon`);
+  if (stormPage || path === '/products') {
+    assert(html.includes(`src="${stormIcon}"`), `${path}: Stormslicer app icon`);
+    productImages.add(new URL(stormIcon, base).href);
+  }
   if (path === stormLibrary) {
     assert(html.includes('Stormslicer Radar'), 'Library names the app');
     assert(html.includes('href="/products/stormslicer-radar"'), 'Library links back to Stormslicer');
@@ -89,7 +97,8 @@ while (queue.length) {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length, `${path}: unique DOM IDs`);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
-  const images = [...main.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
+  // Decorative app icons sit beside product labels and aren't screenshots or hero images.
+  const images = [...main.matchAll(/<img\b[^>]*>/g)].map(match => match[0]).filter(tag => attribute(tag, 'src') !== stormIcon);
   const imageLinks = new Set(images.map(tag => attribute(tag, 'src')));
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
   if (path === '/products/stormslicer-radar') {

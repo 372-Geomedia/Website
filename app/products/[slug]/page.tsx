@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Arrow } from '@/components/site/arrow';
-import { ProductEyebrow } from '@/components/site/product-eyebrow';
+import { ProductEyebrow, ProductMark } from '@/components/site/product-eyebrow';
 import { ProductIcon } from '@/components/site/product-icon';
 import { ProductImage } from '@/components/site/product-image';
 import { ProductMotif } from '@/components/site/product-motif';
@@ -28,6 +28,7 @@ function findProduct(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = findProduct((await params).slug);
   const metadata = pageMetadata(product.name, product.summary);
+  if (product.appIcon) metadata.icons = { icon: product.appIcon };
   // Drafts stay reachable by URL but out of search results.
   return product.listed ? metadata : { ...metadata, robots: { index: false, follow: false } };
 }
@@ -140,7 +141,7 @@ export default async function ProductPage({ params }: Props) {
 
       <nav className="pdp-nav" aria-label={`${product.name} page sections`}>
         <div className="shell pdp-nav-inner">
-          <span className="pdp-nav-name mono"><span className="red-square" />{product.name}</span>
+          <span className="pdp-nav-name mono"><ProductMark product={product} />{product.name}</span>
           <div className="pdp-nav-links">
             <a href="#screenshots">Screenshots</a>
             <a href="#workflow">Workflow</a>
