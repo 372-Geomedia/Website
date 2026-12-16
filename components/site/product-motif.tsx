@@ -155,7 +155,7 @@ function Levee() {
   );
 }
 
-/* Rainsight Radar: range rings and a beam sweep around a radar site, with a tracked storm cell and its projected path. */
+/* Stormslicer Radar: range rings and a beam sweep around a radar site, with a tracked storm cell and its projected path. */
 const site = { x: 1010, y: 520 };
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 // The tracked cell moves toward 073°. Azimuths run clockwise from north, as on a radar display.

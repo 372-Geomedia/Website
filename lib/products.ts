@@ -571,19 +571,19 @@ export const products: Product[] = [
     inquiry: 'What does your district need for the next patrol handoff?',
   },
   {
-    slug: 'rainsight-radar',
-    name: 'Rainsight Radar',
+    slug: 'stormslicer-radar',
+    name: 'Stormslicer Radar',
     listed: true,
     category: 'Weather radar',
     summary: 'Watch live radar or replay a past storm, with storm tracks, hail reports and hurricane advisories on one map.',
     headline: 'Watch a storm live, or replay one scan by scan.',
-    introduction: 'Rainsight Radar puts NOAA radar on one map with the storm reports, outlooks and hurricane advisories around it. Follow the latest scans on desktop or Android, or load a past storm, pause on any scan and open it in 3D.',
+    introduction: 'Stormslicer Radar puts NOAA radar on one map with the storm reports, outlooks and hurricane advisories around it. Follow the latest scans on desktop, iOS, or Android, or load a past storm, pause on any scan and open it in 3D.',
     accent: '#5cc8e2',
     accentInk: '#0a6580',
     motif: 'radar',
     frame: 'window',
-    frameLabel: 'Rainsight Radar',
-    badges: ['Desktop + Android', 'Live and replay', '10-day desktop trial'],
+    frameLabel: 'Stormslicer Radar',
+    badges: ['Desktop + iOS + Android', 'Live and replay', '10-day desktop trial'],
     callouts: [
       { label: 'Live or replay', value: 'Latest scans or a past storm' },
       { label: 'On the same map', value: 'Warnings · reports · storm tracks' },
@@ -596,10 +596,10 @@ export const products: Product[] = [
     ],
     pitch: {
       lead: 'Radar, warnings and storm reports rarely share a screen.',
-      answer: ' Rainsight Radar puts them on one map, and can rewind the radar to the time of a report.',
+      answer: ' Stormslicer Radar puts them on one map, and can rewind the radar to the time of a report.',
     },
     image: {
-      src: '/products/rainsight-radar.webp',
+      src: '/products/stormslicer-radar.webp',
       alt: 'Radar reflectivity near Moore, Oklahoma. A band of green, yellow and red echoes runs southwest to northeast and ends in a hook with a pink core west of the KTLX radar site.',
       caption: 'KTLX 0.5° reflectivity near Moore, Oklahoma, 20 May 2013 at 20:08 UTC. Returns from 15 dBZ, north up.',
       credits: [{ label: 'NOAA NEXRAD Level II · KTLX', href: 'https://unidata-nexrad-level2.s3.amazonaws.com/2013/05/20/KTLX/KTLX20130520_200811_V06.gz' }],
@@ -608,14 +608,14 @@ export const products: Product[] = [
     screenshots: [
       {
         title: 'Compare reflectivity and velocity',
-        src: '/products/rainsight-reflectivity-velocity.webp', width: 2310, height: 1333,
+        src: '/products/stormslicer-reflectivity-velocity.webp', width: 2310, height: 1333,
         alt: 'Two linked radar panes over western Oklahoma. Reflectivity on the left shows the storms’ echoes; base velocity on the right shows motion toward and away from the radar.',
         caption: 'Choose 2-up to link both maps as you pan, zoom or move through time. Reflectivity shows echo strength, and velocity shows motion toward or away from the radar. Check the timestamps: this KTLX velocity scan came 1 minute 58 seconds before the reflectivity.',
         credits: cartoCredits,
       },
       {
         title: 'Check a hail report against radar',
-        src: '/products/rainsight-hail-report.webp', width: 2145, height: 1268,
+        src: '/products/stormslicer-hail-report.webp', width: 2145, height: 1268,
         alt: 'A storm report for 1.75-inch hail at Oakwood, Oklahoma, open beside reflectivity, an orange one-hour hail swath and two square hail report symbols.',
         caption: 'An emergency manager estimated 1.75-inch hail in Oakwood. Select the report and choose Show radar at report time: the closest scan came 51 seconds later. The NOAA MRMS swath shows radar estimates of maximum hail size for the hour before.',
         credits: [
@@ -625,7 +625,7 @@ export const products: Product[] = [
       },
       {
         title: 'Compare two forecasts for a hurricane',
-        src: '/products/rainsight-milton-advisories.webp', width: 1250, height: 863,
+        src: '/products/stormslicer-milton-advisories.webp', width: 1250, height: 863,
         alt: 'Radar around Tampa Bay under Hurricane Milton’s forecast cone. The newer forecast track is a solid blue line and the earlier one is a dashed gold line.',
         caption: 'Open Tropical in replay, choose Milton and compare advisory 19A with advisory 17. For 06:00 UTC on 10 October, the newer forecast placed the center 56 nautical miles farther northeast and lowered its wind estimate from 115 to 80 knots.',
         credits: [
@@ -635,7 +635,7 @@ export const products: Product[] = [
       },
       {
         title: 'Slice through a storm in 3D',
-        src: '/products/rainsight-3d-section.webp', width: 2205, height: 1328,
+        src: '/products/stormslicer-3d-section.webp', width: 2205, height: 1328,
         alt: 'Three storms drawn in 3D over western Oklahoma, with a line from A to B through the middle storm and its reflectivity cross-section in a panel below.',
         caption: 'In 3D, choose Section and pick two endpoints. The lower panel shows a 34-nautical-mile slice from A to B. When the Level II file includes them, the field menu also offers velocity, differential reflectivity, correlation coefficient and differential phase.',
         credits: [
@@ -645,7 +645,7 @@ export const products: Product[] = [
       },
       {
         title: 'Read a weather balloon briefing',
-        src: '/products/rainsight-sounding-summary.webp', width: 2040, height: 1331,
+        src: '/products/stormslicer-sounding-summary.webp', width: 2040, height: 1331,
         alt: 'The Sounding panel’s summary of the Norman balloon launch, rating severe potential as extreme, beside reflectivity from storms in western Oklahoma.',
         caption: 'Open Sounding and choose Summary. The Norman balloon found strong instability and 54 knots of deep-layer wind shear; expand a topic to see how the observations support it. The radar shows the storms 27 minutes after launch.',
         credits: [
@@ -672,25 +672,25 @@ export const products: Product[] = [
       { icon: 'wind', title: 'Check hurricane wind risk beyond the cone', description: 'In Tropical, turn on Wind radii and choose a forecast time to see how far winds of 34, 50 or 64 knots may reach, or compare the five-day wind probabilities for a listed location. In Live, Watches & warnings lists hurricane, tropical storm and storm surge alerts, including coastal zones with no shaded area on the map.' },
     ],
     trial: {
-      title: 'Your first 10 days with Rainsight',
+      title: 'Your first 10 days with Stormslicer',
       description: 'A new desktop installation starts with a 10-day trial, and you can activate it at any point.',
       steps: [
         { title: 'Start without a key', description: 'The trial starts the first time you open the installed app, even without an internet connection. It runs for 10 consecutive days, including time when the app is closed.' },
-        { title: 'Activate when you’re ready', description: 'Choose Enter key during the trial, or enter your key on the Unlock Rainsight screen after it ends. The trial banner and License settings show how much time is left.' },
+        { title: 'Activate when you’re ready', description: 'Choose Enter key during the trial, or enter your key on the Unlock Stormslicer screen after it ends. The trial banner and License settings show how much time is left.' },
         { title: 'Keep the license offline', description: 'Activation happens online. After that, the license works without a connection. Live and archived weather data still need the internet.' },
       ],
       note: 'For safety decisions, follow official National Weather Service warnings and local emergency guidance.',
     },
-    caseLibrary: { label: 'Storm case library', href: '/products/rainsight-cases' },
+    caseLibrary: { label: 'Storm case library', href: '/products/stormslicer-cases' },
     // Android testers are added in Google Play by the email of their Google account.
     beta: {
       label: 'Join the beta',
-      subject: 'Join the Rainsight Radar beta',
-      body: 'Hello 372 GeoMedia,\n\nPlease add me to the Rainsight Radar beta.\n\nPlatform (desktop, Android or both): \nGoogle Play account email (Android only): ',
+      subject: 'Join the Stormslicer Radar beta',
+      body: 'Hello 372 GeoMedia,\n\nPlease add me to the Stormslicer Radar beta.\n\nPlatforms (desktop, iOS, Android): \nGoogle Play account email (Android only): ',
     },
     privacyPolicies: [
-      { label: 'Android privacy policy', href: '/products/rainsight-android-privacy' },
-      { label: 'iOS privacy policy', href: '/rainsight-ios-privacy' },
+      { label: 'Android privacy policy', href: '/products/stormslicer-android-privacy' },
+      { label: 'iOS privacy policy', href: '/products/stormslicer-ios-privacy' },
     ],
     inquiry: 'Which storm would you replay first?',
   },

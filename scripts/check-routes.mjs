@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const base = new URL(process.argv[2] || 'http://localhost:3000');
 assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local server for these checks.');
 // Listed products appear in the Products menu. Drafts are linked only from other drafts, so they are queued directly.
-const listedPaths = ['/products/garmin-mosaic', '/products/rainsight-radar', '/products/372-strata'];
+const listedPaths = ['/products/garmin-mosaic', '/products/stormslicer-radar', '/products/372-strata'];
 const draftPaths = ['/products/parcelwise', '/products/geofara', '/products/leveeguard'];
 const isProductPath = path => path === '/products' || path.startsWith('/products/');
 const isDraft = path => draftPaths.includes(path);
@@ -14,10 +14,10 @@ const pages = new Map();
 const titles = new Set();
 const descriptionValues = new Set();
 const productImages = new Set();
-const stormLibrary = '/products/rainsight-cases';
-const rainsightPolicies = new Map([
-  ['/products/rainsight-android-privacy', 'Android'],
-  ['/rainsight-ios-privacy', 'iOS'],
+const stormLibrary = '/products/stormslicer-cases';
+const stormslicerPolicies = new Map([
+  ['/products/stormslicer-android-privacy', 'Android'],
+  ['/products/stormslicer-ios-privacy', 'iOS'],
 ]);
 const unescape = value => value.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#x27;', "'");
 const attribute = (tag, name) => unescape(tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] || '');
@@ -29,16 +29,18 @@ while (queue.length) {
   assert.equal(response.status, 200, `${path}: expected a successful route`);
   const raw = await response.text();
   const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+  assert.doesNotMatch(html, /rainsight/i, `${path}: current product name and links`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
   if (path === stormLibrary) {
-    assert(html.includes('href="/products/rainsight-radar"'), 'Library links back to Rainsight');
+    assert(html.includes('Stormslicer Radar'), 'Library names the app');
+    assert(html.includes('href="/products/stormslicer-radar"'), 'Library links back to Stormslicer');
     const downloads = [...html.matchAll(/<a\b[^>]*\sdownload\b[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
     const videos = html.match(/<video\b[^>]*>/g) ?? [];
     assert.equal(new Set(downloads).size, 3, 'Three distinct storm bookmarks');
     assert.equal(videos.length, downloads.length, 'One preview per bookmark');
     for (const href of downloads) {
-      assert.match(href, /^\/products\/rainsight-bookmarks\/[\w-]+\.rainsight\.json$/);
+      assert.match(href, /^\/products\/stormslicer-bookmarks\/[\w-]+\.stormslicer\.json$/);
       const file = await fetch(new URL(href, base));
       assert.equal(file.status, 200, href);
       const bookmark = await file.json();
@@ -57,11 +59,11 @@ while (queue.length) {
     continue;
   }
   // The mobile apps open standalone policies without the site's shared layout.
-  const platform = rainsightPolicies.get(path);
+  const platform = stormslicerPolicies.get(path);
   if (platform) {
     assert(response.headers.get('content-type')?.startsWith('text/html'), `${path}: policy is served as HTML`);
-    assert(html.includes(`<title>Rainsight Radar Privacy Policy${platform === 'iOS' ? ' for iOS' : ''}</title>`), `${path}: policy title`);
-    assert(html.includes(`Rainsight Radar for ${platform}`), `${path}: correct platform`);
+    assert(html.includes(`<title>Stormslicer Radar Privacy Policy${platform === 'iOS' ? ' for iOS' : ''}</title>`), `${path}: policy title`);
+    assert(html.includes(`Stormslicer Radar for ${platform}`), `${path}: correct platform`);
     assert(html.includes('href="mailto:support@372geomedia.com"'), `${path}: privacy contact link`);
     if (platform === 'iOS') {
       assert(html.includes('App Store') && html.includes('Location Services'), 'iOS purchase and location details');
@@ -90,10 +92,12 @@ while (queue.length) {
   const images = [...main.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
   const imageLinks = new Set(images.map(tag => attribute(tag, 'src')));
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
-  if (path === '/products/rainsight-radar') {
-    assert(links.includes(stormLibrary), 'Rainsight links to the storm case library');
-    for (const [policyPath, platform] of rainsightPolicies) {
-      assert(links.includes(policyPath), `Rainsight links to the ${platform} privacy policy`);
+  if (path === '/products/stormslicer-radar') {
+    assert(title.includes('Stormslicer Radar'), 'Product title includes the full name');
+    assert(links.some(href => href.startsWith('mailto:') && new URL(href).searchParams.get('subject') === 'Join the Stormslicer Radar beta'), 'Stormslicer beta inquiry');
+    assert(links.includes(stormLibrary), 'Stormslicer links to the storm case library');
+    for (const [policyPath, platform] of stormslicerPolicies) {
+      assert(links.includes(policyPath), `Stormslicer links to the ${platform} privacy policy`);
     }
   }
   if (path === '/products/372-strata') {

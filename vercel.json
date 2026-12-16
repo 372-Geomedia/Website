@@ -7,13 +7,17 @@
   "trailingSlash": false,
   "headers": [
     {
-      "source": "/products/rainsight-bookmarks/:name.rainsight.json",
+      "source": "/products/stormslicer-bookmarks/:name.stormslicer.json",
       "headers": [{ "key": "Content-Disposition", "value": "attachment" }]
     }
   ],
   "redirects": [
     { "source": "/contact", "destination": "/talk", "permanent": true },
     { "source": "/products/gismaster", "destination": "/products/parcelwise", "permanent": true },
-    { "source": "/products/rainsight-ios-privacy", "destination": "/rainsight-ios-privacy", "permanent": true }
+    { "source": "/rainsight-ios-privacy", "destination": "/products/stormslicer-ios-privacy", "permanent": true },
+    { "source": "/products/rainsight-:slug", "destination": "/products/stormslicer-:slug", "permanent": true },
+    { "source": "/products/rainsight-bookmarks/:name.rainsight.json", "destination": "/products/stormslicer-bookmarks/:name.stormslicer.json", "permanent": true },
+    { "source": "/products/rainsight-bookmarks/media/rainsight.png", "destination": "/products/stormslicer-bookmarks/media/stormslicer.png", "permanent": true },
+    { "source": "/products/rainsight-bookmarks/:path*", "destination": "/products/stormslicer-bookmarks/:path*", "permanent": true }
   ]
 }
