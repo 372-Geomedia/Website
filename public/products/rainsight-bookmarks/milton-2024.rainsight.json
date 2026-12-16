@@ -1,0 +1,24 @@
+{
+  "format": "rainsight-case",
+  "version": 1,
+  "station": "KTBW",
+  "start": "2024-10-09T23:57:00.000Z",
+  "end": "2024-10-10T00:57:00.000Z",
+  "at": "2024-10-10T00:27:26.000Z",
+  "primary": {
+    "product": "sr_bref",
+    "tilt": 0
+  },
+  "comparison": null,
+  "camera": {
+    "center": [
+      -82.55,
+      27.35
+    ],
+    "zoom": 7.12,
+    "bearing": 0,
+    "pitch": 0
+  },
+  "section": null,
+  "volume": null
+}

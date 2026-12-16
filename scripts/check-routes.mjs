@@ -14,6 +14,7 @@ const pages = new Map();
 const titles = new Set();
 const descriptionValues = new Set();
 const productImages = new Set();
+const stormLibrary = '/products/rainsight-cases';
 const rainsightPolicies = new Map([
   ['/products/rainsight-android-privacy', 'Android'],
   ['/rainsight-ios-privacy', 'iOS'],
@@ -30,6 +31,31 @@ while (queue.length) {
   const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
+  if (path === stormLibrary) {
+    assert(html.includes('href="/products/rainsight-radar"'), 'Library links back to Rainsight');
+    const downloads = [...html.matchAll(/<a\b[^>]*\sdownload\b[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
+    const videos = html.match(/<video\b[^>]*>/g) ?? [];
+    assert.equal(new Set(downloads).size, 3, 'Three distinct storm bookmarks');
+    assert.equal(videos.length, downloads.length, 'One preview per bookmark');
+    for (const href of downloads) {
+      assert.match(href, /^\/products\/rainsight-bookmarks\/[\w-]+\.rainsight\.json$/);
+      const file = await fetch(new URL(href, base));
+      assert.equal(file.status, 200, href);
+      const bookmark = await file.json();
+      assert.equal(bookmark.format, 'rainsight-case', href);
+      assert.equal(bookmark.version, 1, href);
+      assert.equal(Date.parse(bookmark.end) - Date.parse(bookmark.start), 3600000, href);
+    }
+    for (const video of videos) {
+      for (const [key, mime] of [['src', 'video/mp4'], ['poster', 'image/webp']]) {
+        const href = attribute(video, key);
+        const asset = await fetch(new URL(href, base), { method: 'HEAD' });
+        assert.equal(asset.status, 200, href);
+        assert(asset.headers.get('content-type')?.startsWith(mime), href);
+      }
+    }
+    continue;
+  }
   // The mobile apps open standalone policies without the site's shared layout.
   const platform = rainsightPolicies.get(path);
   if (platform) {
@@ -65,6 +91,7 @@ while (queue.length) {
   const imageLinks = new Set(images.map(tag => attribute(tag, 'src')));
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
   if (path === '/products/rainsight-radar') {
+    assert(links.includes(stormLibrary), 'Rainsight links to the storm case library');
     for (const [policyPath, platform] of rainsightPolicies) {
       assert(links.includes(policyPath), `Rainsight links to the ${platform} privacy policy`);
     }
@@ -156,4 +183,4 @@ for (const path of ['/work/does-not-exist', '/products/does-not-exist', '/insigh
   assert.equal(response.status, 404, `${path}: return an actual 404 status`);
   assert((await response.text()).includes('<h1>Page not found</h1>'), `${path}: recovery heading`);
 }
-console.log(`Passed: ${pages.size} pages, product listing and drafts, ${productImages.size} product images, metadata, fragments, email draft and 4 missing-page responses.`);
+console.log(`Passed: ${pages.size} pages, product listing and drafts, ${productImages.size} product images, storm bookmarks and previews, metadata, fragments, email draft and 4 missing-page responses.`);

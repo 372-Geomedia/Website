@@ -5,6 +5,12 @@
   "outputDirectory": "dist/client",
   "cleanUrls": true,
   "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/products/rainsight-bookmarks/:name.rainsight.json",
+      "headers": [{ "key": "Content-Disposition", "value": "attachment" }]
+    }
+  ],
   "redirects": [
     { "source": "/contact", "destination": "/talk", "permanent": true },
     { "source": "/products/gismaster", "destination": "/products/parcelwise", "permanent": true },

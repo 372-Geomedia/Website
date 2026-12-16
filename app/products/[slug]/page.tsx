@@ -55,7 +55,7 @@ function ctaEyebrow({ download, beta }: Product) {
 
 /** The main call to action: a free download when there is one, otherwise the email action. */
 function PrimaryActions({ product, email, place }: { product: Product; email: EmailAction; place: 'hero' | 'closing' }) {
-  const { download } = product;
+  const { download, caseLibrary } = product;
   return (
     <div className={place === 'hero' ? 'pdp-actions' : 'pdp-cta-actions'}>
       {download ? (
@@ -69,11 +69,13 @@ function PrimaryActions({ product, email, place }: { product: Product; email: Em
       ) : (
         <>
           <a className="button button-red" href={email.href}>{email.label} <Arrow diagonal /></a>
-          {place === 'hero'
-            ? <a className="text-link light-link" href="#screenshots">See it in action <Arrow className="pdp-arrow-down" /></a>
-            : <p className="mono">Opens an email to {company.email}</p>}
+          {place === 'hero' && !caseLibrary && (
+            <a className="text-link light-link" href="#screenshots">See it in action <Arrow className="pdp-arrow-down" /></a>
+          )}
         </>
       )}
+      {caseLibrary && <a className="text-link light-link" href={caseLibrary.href}>{caseLibrary.label} <Arrow /></a>}
+      {!download && place === 'closing' && <p className="mono">Opens an email to {company.email}</p>}
     </div>
   );
 }

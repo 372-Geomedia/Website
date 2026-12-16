@@ -1,0 +1,33 @@
+{
+  "format": "rainsight-case",
+  "version": 1,
+  "station": "KTLX",
+  "start": "2013-05-20T19:40:00.000Z",
+  "end": "2013-05-20T20:40:00.000Z",
+  "at": "2013-05-20T20:08:11.000Z",
+  "primary": {
+    "product": "sr_bref",
+    "tilt": 0
+  },
+  "comparison": null,
+  "camera": {
+    "center": [
+      -97.445,
+      35.414
+    ],
+    "zoom": 8.76,
+    "pitch": 52,
+    "bearing": 0
+  },
+  "section": null,
+  "volume": {
+    "mode": "volume",
+    "minDbz": 35,
+    "isoDbz": 45,
+    "verticalExaggeration": 2,
+    "showGroundScan": false,
+    "area": null,
+    "range": null
+  },
+  "levelII": "2013/05/20/KTLX/KTLX20130520_200811_V06.gz"
+}
