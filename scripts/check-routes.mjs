@@ -17,6 +17,7 @@ const productImages = new Set();
 const stormIcon = '/products/stormslicer-bookmarks/media/stormslicer.png';
 const stormGuide = '/products/stormslicer-guide';
 const stormLibrary = '/products/stormslicer-cases';
+const stormTerms = '/products/stormslicer-terms';
 const stormslicerPolicies = new Map([
   ['/products/stormslicer-android-privacy', 'Android'],
   ['/products/stormslicer-ios-privacy', 'iOS'],
@@ -34,7 +35,7 @@ while (queue.length) {
   assert.doesNotMatch(html, /rainsight/i, `${path}: current product name and links`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one H1`);
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
-  const stormPage = path === '/products/stormslicer-radar' || path === stormGuide || path === stormLibrary || stormslicerPolicies.has(path);
+  const stormPage = path === '/products/stormslicer-radar' || path === stormGuide || path === stormLibrary || path === stormTerms || stormslicerPolicies.has(path);
   const favicons = [...html.matchAll(/<link\b[^>]*rel="icon"[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
   assert.deepEqual(favicons, [stormPage ? stormIcon : '/logo.png'], `${path}: correct favicon`);
   if (stormPage || path === '/products') {
@@ -102,7 +103,19 @@ while (queue.length) {
     }
     continue;
   }
-  // The mobile apps open standalone policies without the site's shared layout.
+  // The terms and policies are standalone pages without the site's shared layout.
+  if (path === stormTerms) {
+    assert(response.headers.get('content-type')?.startsWith('text/html'), `${path}: terms are served as HTML`);
+    assert(html.includes('<title>Stormslicer Radar Terms of Use</title>'), `${path}: terms title`);
+    assert(html.includes('href="mailto:support@372geomedia.com"'), `${path}: contact link`);
+    for (const [policyPath, platform] of stormslicerPolicies) {
+      assert(html.includes(`href="${policyPath}"`), `${path}: links to the ${platform} privacy policy`);
+    }
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, `${path}: unique DOM IDs`);
+    for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert(ids.includes(id), `${path}: existing fragment #${id}`);
+    continue;
+  }
   const platform = stormslicerPolicies.get(path);
   if (platform) {
     assert(response.headers.get('content-type')?.startsWith('text/html'), `${path}: policy is served as HTML`);
@@ -142,6 +155,7 @@ while (queue.length) {
     assert(links.some(href => href.startsWith('mailto:') && new URL(href).searchParams.get('subject') === 'Join the Stormslicer Radar beta'), 'Stormslicer beta inquiry');
     assert(links.includes(stormGuide), 'Stormslicer links to the user guide');
     assert(links.includes(stormLibrary), 'Stormslicer links to the storm case library');
+    assert(links.includes(stormTerms), 'Stormslicer links to its terms of use');
     for (const [policyPath, platform] of stormslicerPolicies) {
       assert(links.includes(policyPath), `Stormslicer links to the ${platform} privacy policy`);
     }

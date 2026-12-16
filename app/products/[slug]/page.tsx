@@ -226,9 +226,9 @@ export default async function ProductPage({ params }: Props) {
           <h2 id="contact">{product.inquiry}</h2>
           <PrimaryActions product={product} email={email} place="closing" />
           {product.download && <p className="pdp-cta-support">Questions or feedback? Email <a href={email.href}>{company.email}</a></p>}
-          {product.privacyPolicies && (
+          {product.legalLinks && (
             <p className="pdp-cta-support">
-              {product.privacyPolicies.map(({ href, label }, index) => (
+              {product.legalLinks.map(({ href, label }, index) => (
                 <Fragment key={href}>{index > 0 && ' · '}<a href={href}>{label}</a></Fragment>
               ))}
             </p>

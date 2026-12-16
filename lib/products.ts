@@ -68,7 +68,8 @@ export type Product = {
   /** Optional trial terms, shown as their own section before the closing call to action. */
   trial?: { title: string; description: string; steps: Feature[]; note?: string };
   resources?: ProductLink[];
-  privacyPolicies?: ProductLink[];
+  /** Terms of use and privacy policies, listed under the closing call to action. */
+  legalLinks?: ProductLink[];
   inquiryLabel?: string;
   inquiry: string;
 } & (
@@ -694,7 +695,8 @@ export const products: Product[] = [
       subject: 'Join the Stormslicer Radar beta',
       body: 'Hello 372 GeoMedia,\n\nPlease add me to the Stormslicer Radar beta.\n\nPlatforms (desktop, iOS, Android): \nGoogle Play account email (Android only): ',
     },
-    privacyPolicies: [
+    legalLinks: [
+      { label: 'Terms of use', href: '/products/stormslicer-terms' },
       { label: 'Android privacy policy', href: '/products/stormslicer-android-privacy' },
       { label: 'iOS privacy policy', href: '/products/stormslicer-ios-privacy' },
     ],
