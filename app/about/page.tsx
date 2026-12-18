@@ -14,7 +14,7 @@ const principles = [
 
 export default function AboutPage() {
   return <>
-    <PageIntro label="About" title="About 372 GeoMedia" description="We're a geospatial technology and consulting company. We help organizations maintain their GIS, connect it to existing databases and build applications for staff in the field." />
+    <PageIntro label="About" title="About 372 GeoMedia" description="We're a Texas-based geospatial technology and consulting company. We help organizations maintain their GIS, connect it to existing databases and build applications for staff in the field." />
     <section className="brand-story">
       <div className="shell brand-story-grid">
         <div className="brand-code" aria-hidden="true">372</div>

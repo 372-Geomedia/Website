@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: Props) {
   const others = products.filter(({ slug, listed }) => slug !== product.slug && !listed === !product.listed);
 
   return (
-    <div className="pdp" style={themeOf(product)}>
+    <div className="pdp" data-product={product.slug} style={themeOf(product)}>
       <header className="pdp-hero">
         <div className="pdp-hero-bg" aria-hidden="true"><ProductMotif name={product.motif} /></div>
         <div className="shell">
@@ -166,6 +166,9 @@ export default async function ProductPage({ params }: Props) {
             <p className="eyebrow"><span className="red-square" />A worked example</p>
             <h2 id="workflow">{product.example.title}</h2>
             <p>{product.example.description}</p>
+            {product.example.link && (
+              <a className="text-link light-link" href={product.example.link.href}>{product.example.link.label} <Arrow /></a>
+            )}
           </div>
           <ol className="pdp-steps">
             {product.example.steps.map(step => (

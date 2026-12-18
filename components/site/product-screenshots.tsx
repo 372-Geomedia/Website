@@ -15,7 +15,7 @@ function ScreenLink({ screen, sizes }: { screen: ProductScreenshot; sizes: strin
 
 // Each topic has its own native radio group. All views and full-size links
 // are present in the static export and work without client-side scripting.
-function ScreenGroup({ group, index }: { group: ScreenshotGroup; index: number }) {
+function ScreenGroup({ group, index, frame }: { group: ScreenshotGroup; index: number; frame: Product['frame'] }) {
   const id = `screen-group-${index + 1}`;
   return (
     <fieldset className="pdp-tour" aria-labelledby={id} style={{ '--views': group.views.length } as CSSProperties}>
@@ -29,8 +29,8 @@ function ScreenGroup({ group, index }: { group: ScreenshotGroup; index: number }
           <Fragment key={screen.src}>
             <input className="sr-only" type="radio" name={id} id={input} defaultChecked={i === 0} aria-describedby={`${input}-caption`} />
             <label htmlFor={input}>{screen.title}<Arrow /></label>
-            <figure>
-              <div className="pdp-window">
+            <figure className={screen.height > screen.width ? 'pdp-portrait' : undefined}>
+              <div className={frame === 'tablet' ? 'pdp-tablet' : 'pdp-window'}>
                 <ScreenLink screen={screen} sizes="(max-width: 900px) 90vw, 60vw" />
               </div>
               <figcaption id={`${input}-caption`}>
@@ -56,7 +56,7 @@ export function ProductScreenshots({ product }: { product: Product }) {
           <p>{product.screenshotIntro}</p>
         </div>
         <div className="pdp-shots">
-          {product.screenshotGroups?.map((group, index) => <ScreenGroup key={group.title} group={group} index={index} />)}
+          {product.screenshotGroups?.map((group, index) => <ScreenGroup key={group.title} group={group} index={index} frame={product.frame} />)}
           {product.screenshots?.map((screen, index) => {
             const wide = screen.width / screen.height > 2;
             return (

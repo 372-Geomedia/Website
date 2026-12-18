@@ -567,7 +567,18 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 .pdp-tour figure { display: none; grid-area: 1 / 2 / -1 / 3; min-width: 0; }
 .pdp-tour input:checked + label + figure { display: block; }
 .pdp-tour figcaption { max-width: 74ch; margin-top: 1.5rem; line-height: 1.7; color: var(--body); }
-.pdp-tour .pdp-window:focus-within { outline: 2px solid var(--primary); outline-offset: 4px; }
+.pdp-tour :is(.pdp-window, .pdp-tablet):focus-within { outline: 2px solid var(--primary); outline-offset: 4px; }
+
+/* Keep the full height of a phone or portrait tablet visible beside its caption. */
+.pdp-tour input:checked + label + .pdp-portrait {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+.pdp-portrait > div { justify-self: center; width: fit-content; max-width: 100%; }
+.pdp-portrait .screen-link img { width: auto; max-height: 35rem; }
+.pdp-portrait figcaption { margin-top: 0; }
 
 @media (max-width: 900px) {
   .pdp-tour { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -580,6 +591,10 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
   }
   .pdp-tour label svg { display: none; }
   .pdp-tour figure { order: 1; width: 100%; margin-top: 1rem; }
+}
+
+@media (max-width: 640px) {
+  .pdp-tour input:checked + label + .pdp-portrait { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- Worked example ---------- */
@@ -609,6 +624,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 }
 
 .pdp-workflow-intro { position: sticky; top: 6rem; }
+.pdp-workflow-intro .text-link { margin-top: 1.25rem; border-bottom: 1px solid #ffffff40; }
 .pdp-workflow .eyebrow { color: #c1cabe; }
 .pdp-workflow .red-square { background: #e06455; }
 
@@ -786,7 +802,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 
 .pdp-feature:first-child p { color: #c0cac2; }
 
-.pdp-feature:nth-child(6) {
+.pdp-feature:last-child {
   grid-column: 1 / -1;
   flex-direction: row;
   align-items: center;
@@ -992,6 +1008,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 
 @media (max-width: 1080px) {
   .pdp-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdp-feature:last-child:nth-child(odd) { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
   .pdp-more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pdp-feature:first-child { grid-row: auto; grid-column: 1 / -1; gap: 3rem; }
   .pdp-callout-1 { left: .75rem; }
@@ -1001,6 +1018,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 @media (max-width: 900px) {
   .pdp-hero-grid { grid-template-columns: minmax(0, 1fr); }
   .pdp-hero-copy { max-width: 40rem; }
+  .pdp-nav-inner:has([href="#trial"]) .pdp-nav-name { display: none; }
   .pdp-stage .product-frame { transform: none; }
   .pdp-callout-1 { top: auto; bottom: .75rem; }
   .pdp-callout-2 { top: .75rem; }
@@ -1042,7 +1060,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
   .pdp-section-head { grid-template-columns: minmax(0, 1fr); }
   .pdp-bento { grid-template-columns: minmax(0, 1fr); }
   .pdp-feature:first-child { gap: 2rem; }
-  .pdp-feature:nth-child(6) { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+  .pdp-feature:last-child { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
   .pdp-more ul { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -1050,6 +1068,11 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
   .pdp-tour label { width: 100%; }
   .pdp-tour label svg { display: block; rotate: 90deg; }
   .pdp-hero { padding-bottom: 6rem; }
+  .pdp[data-product="stormslicer-radar"] .pdp-hero h1 { font-size: min(13.5vw, 3.2rem); }
+  .pdp[data-product="stormslicer-radar"] .pdp-callout { display: none; }
+  .pdp-nav-inner:has([href="#trial"]) { width: calc(100% - 2rem); }
+  .pdp-nav-links:has([href="#trial"]) { width: 100%; justify-content: space-between; gap: .5rem; }
+  .pdp-nav-links:has([href="#trial"]) a { font-size: clamp(.75rem, 3.4vw, .875rem); }
   .pdp-callout { padding: .55rem .8rem .65rem; }
   .pdp-callout strong { font-size: .8125rem; }
   .pdp-steps li { padding-left: 4.25rem; }

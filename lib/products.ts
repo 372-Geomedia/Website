@@ -63,7 +63,7 @@ export type Product = {
   pitch: { lead: string; answer: string };
   image: ProductImage & { cover?: boolean };
   screenshotIntro: string;
-  example: Feature & { steps: Feature[] };
+  example: Feature & { steps: Feature[]; link?: ProductLink };
   features: (Feature & { icon: ProductIconName })[];
   /** Optional trial terms, shown as their own section before the closing call to action. */
   trial?: { title: string; description: string; steps: Feature[]; note?: string };
@@ -82,11 +82,6 @@ const basemapCredits = [
   { label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
   { label: 'OpenMapTiles', href: 'https://openmaptiles.org/' },
   { label: 'OpenFreeMap', href: 'https://openfreemap.org/' },
-];
-// The no-break spaces keep each © on the same line as its name.
-const cartoCredits = [
-  { label: '©\u00a0CARTO', href: 'https://carto.com/attributions' },
-  { label: '©\u00a0OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
 ];
 
 export const products: Product[] = [
@@ -579,112 +574,175 @@ export const products: Product[] = [
     appIcon: '/products/stormslicer-bookmarks/media/stormslicer.png',
     listed: true,
     category: 'Weather radar',
-    summary: 'Watch live radar or replay a past storm, with storm tracks, hail reports and hurricane advisories on one map.',
-    headline: 'Watch a storm live, or replay one scan by scan.',
-    introduction: 'Stormslicer Radar puts NOAA radar on one map with the storm reports, outlooks and hurricane advisories around it. Follow the latest scans on desktop, iOS, or Android, or load a past storm, pause on any scan and open it in 3D.',
+    summary: 'Explore live radar in 3D, slice through a storm and replay past events scan by scan. One purchase includes every feature and update for your platform.',
+    headline: 'Look inside a storm in 3D.',
+    introduction: 'Pick two points on live radar to see a storm from the side. Replay past storms scan by scan with the warnings, reports and soundings from that time.',
     accent: '#5cc8e2',
     accentInk: '#0a6580',
     motif: 'radar',
-    frame: 'window',
+    frame: 'tablet',
     frameLabel: 'Stormslicer Radar',
-    badges: ['Desktop + iOS + Android', 'Live and replay', '10-day desktop trial'],
+    badges: ['Desktop + iOS + Android', 'Pay once', 'No subscription'],
     callouts: [
-      { label: 'Live or replay', value: 'Latest scans or a past storm' },
-      { label: 'On the same map', value: 'Warnings · reports · storm tracks' },
+      { label: 'Radar site', value: 'KTLX · Norman, OK' },
+      { label: '3D reflectivity', value: '45 dBZ threshold' },
     ],
     highlights: [
-      { value: '30', label: 'minutes ahead, the furthest projection on a tracked storm cell' },
-      { value: '72', label: 'hours, the longest radar rainfall estimate you can map' },
-      { value: '3', label: 'hurricane wind radii, for winds of 34, 50 and 64 knots' },
-      { value: '10', label: 'days of trial on desktop, starting the first time you open the app' },
+      { value: '45', label: 'TDWR airport radars in addition to the full NEXRAD network' },
+      { value: '18', label: 'hours ahead for HRRR forecasts of radar, temperature and wind gusts' },
+      { value: '30', label: 'minutes of projected storm motion at the current speed and heading' },
+      { value: '50', label: 'places you can save for alert notices while the app is open' },
     ],
     pitch: {
-      lead: 'Radar, warnings and storm reports rarely share a screen.',
-      answer: ' Stormslicer Radar puts them on one map, and can rewind the radar to the time of a report.',
+      lead: 'One purchase. Every feature. No subscription.',
+      answer: ' Updates are included. No ads, no in-app purchases and no account to create.',
     },
     image: {
-      src: '/products/stormslicer-radar.webp',
-      alt: 'Radar reflectivity near Moore, Oklahoma. A band of green, yellow and red echoes runs southwest to northeast and ends in a hook with a pink core west of the KTLX radar site.',
-      caption: 'KTLX 0.5° reflectivity near Moore, Oklahoma, 20 May 2013 at 20:08 UTC. Returns from 15 dBZ, north up.',
-      credits: [{ label: 'NOAA NEXRAD Level II · KTLX', href: 'https://unidata-nexrad-level2.s3.amazonaws.com/2013/05/20/KTLX/KTLX20130520_200811_V06.gz' }],
+      src: '/products/stormslicer/oklahoma-3d.webp',
+      alt: 'Red and gold storm cores rise above a line of radar echoes across western Oklahoma, with warning outlines on the map below.',
+      caption: 'Western Oklahoma, 6 May 2024 at 23:54 UTC. Storm cores at 2.55× vertical scale.',
     },
-    screenshotIntro: 'Five views from the desktop app replay archived NOAA data from the Oklahoma storms of 6 May 2024 and Hurricane Milton.',
-    screenshots: [
+    screenshotIntro: 'Explore archived storms in the phone and tablet views of Stormslicer 0.9.13. Choose a view, then select the image to see it at full size.',
+    screenshotGroups: [
       {
-        title: 'Compare reflectivity and velocity',
-        src: '/products/stormslicer-reflectivity-velocity.webp', width: 2310, height: 1333,
-        alt: 'Two linked radar panes over western Oklahoma. Reflectivity on the left shows the storms’ echoes; base velocity on the right shows motion toward and away from the radar.',
-        caption: 'Choose 2-up to link both maps as you pan, zoom or move through time. Reflectivity shows echo strength, and velocity shows motion toward or away from the radar. Check the timestamps: this KTLX velocity scan came 1 minute 58 seconds before the reflectivity.',
-        credits: cartoCredits,
-      },
-      {
-        title: 'Check a hail report against radar',
-        src: '/products/stormslicer-hail-report.webp', width: 2145, height: 1268,
-        alt: 'A storm report for 1.75-inch hail at Oakwood, Oklahoma, open beside reflectivity, an orange one-hour hail swath and two square hail report symbols.',
-        caption: 'An emergency manager estimated 1.75-inch hail in Oakwood. Select the report and choose Show radar at report time: the closest scan came 51 seconds later. The NOAA MRMS swath shows radar estimates of maximum hail size for the hour before.',
-        credits: [
-          { label: 'NWS Norman local storm report', href: 'https://mesonet.agron.iastate.edu/wx/afos/p.php?pil=LSROUN&e=202405062258' },
-          ...cartoCredits,
+        title: 'Read the radar',
+        views: [
+          {
+            title: 'Reflectivity and velocity',
+            src: '/products/stormslicer/ian-comparison.webp', width: 2560, height: 1600,
+            alt: 'Linked maps of Hurricane Ian near Fort Myers show a ring of strong echoes on the left and opposing bands of radial velocity on the right.',
+            caption: 'Compare the shape of Ian’s eyewall with the motion of the rain toward and away from the Tampa Bay radar. Both panes show the same scan from 28 September 2022 at 19:01 UTC.',
+          },
+          {
+            title: 'Vertical cross-section',
+            src: '/products/stormslicer/iowa-section.webp', width: 2560, height: 1600,
+            alt: 'A line from A to B crosses the Iowa derecho near Cedar Rapids on an echo tops map. Below it, a chart shows reflectivity by height along that line.',
+            caption: 'Tap two points to cut through the Iowa derecho. The map shows how high the echoes reach. The slice below shows where the strongest returns sit along the 72-nautical-mile line.',
+            credits: [{ label: 'NWS summary of the Iowa derecho', href: 'https://www.weather.gov/dvn/summary_081020' }],
+          },
+          {
+            title: 'Wind motion in 3D',
+            src: '/products/stormslicer/ian-velocity-3d.webp', width: 2560, height: 1600,
+            alt: 'Blue and orange bands curve around the eye of Hurricane Ian in a tilted 3D view of radial velocity off the Florida coast.',
+            caption: 'Rotate Ian’s wind field in 3D. Blue shows motion toward the radar and orange shows motion away. Isolate either direction to follow it through the loop.',
+          },
         ],
       },
       {
-        title: 'Compare two forecasts for a hurricane',
-        src: '/products/stormslicer-milton-advisories.webp', width: 1250, height: 863,
-        alt: 'Radar around Tampa Bay under Hurricane Milton’s forecast cone. The newer forecast track is a solid blue line and the earlier one is a dashed gold line.',
-        caption: 'Open Tropical in replay, choose Milton and compare advisory 19A with advisory 17. For 06:00 UTC on 10 October, the newer forecast placed the center 56 nautical miles farther northeast and lowered its wind estimate from 115 to 80 knots.',
-        credits: [
-          { label: 'National Hurricane Center', href: 'https://www.nhc.noaa.gov/archive/2024/al14/' },
-          ...cartoCredits,
+        title: 'Radar on your phone',
+        views: [
+          {
+            title: 'Storm cell history',
+            src: '/products/stormslicer/oklahoma-track.webp', width: 1320, height: 2868,
+            alt: 'A white track follows cell L1 across western Oklahoma. A phone panel plots changes in peak reflectivity, echo top and hail estimates over 16 observations.',
+            caption: 'Follow cell L1 across Oklahoma on 6 May 2024. As the map moves with the cell, the charts show how its height, intensity and estimated hail size change.',
+          },
+          {
+            title: 'Point inspection',
+            src: '/products/stormslicer/tulsa-inspect.webp', width: 1320, height: 2868,
+            alt: 'A crosshair north of Tulsa marks a point inside a warning. The panel below shows a reflectivity graph and an archived tornado warning.',
+            caption: 'Tap a location to check the radar value, beam height, distance and bearing from the station. Select a point on the reflectivity graph to return to that scan.',
+          },
+          {
+            title: 'Hurricane Ian’s eye',
+            src: '/products/stormslicer/ian-eye.webp', width: 1320, height: 2868,
+            alt: 'Hurricane Ian’s eye sits off Fort Myers, surrounded by a yellow and green spiral of rain extending along the southwest Florida coast.',
+            caption: 'Step through the scans as Ian approaches the coast. Use Fort Myers and Port Charlotte as reference points to track the eye across the map.',
+          },
+          {
+            title: 'Two views of Milton',
+            src: '/products/stormslicer/milton-comparison.webp', width: 1320, height: 2868,
+            alt: 'Stacked phone maps show reflectivity above base velocity near Sarasota during Hurricane Milton.',
+            caption: 'On a phone, the linked maps stack vertically. Drag the playback slider to follow Milton’s rainbands and wind motion together near Sarasota.',
+          },
         ],
       },
       {
-        title: 'Slice through a storm in 3D',
-        src: '/products/stormslicer-3d-section.webp', width: 2205, height: 1328,
-        alt: 'Three storms drawn in 3D over western Oklahoma, with a line from A to B through the middle storm and its reflectivity cross-section in a panel below.',
-        caption: 'In 3D, choose Section and pick two endpoints. The lower panel shows a 34-nautical-mile slice from A to B. When the Level II file includes them, the field menu also offers velocity, differential reflectivity, correlation coefficient and differential phase.',
-        credits: [
-          { label: 'NOAA NEXRAD Level II · KTLX', href: 'https://unidata-nexrad-level2.s3.amazonaws.com/2024/05/06/KTLX/KTLX20240506_230154_V06' },
-          ...cartoCredits,
+        title: 'Track severe weather',
+        views: [
+          {
+            title: 'Projected path',
+            src: '/products/stormslicer/tulsa-track.webp', width: 2752, height: 2064,
+            alt: 'A dotted track leads to cell J3 north of Tulsa. Three labels extend its path through a warning polygon, with storm measurements alongside.',
+            caption: 'The dots mark where cell J3 has been. The markers at 10, 20 and 30 minutes show where it would go if its speed and direction stayed the same.',
+          },
+          {
+            title: 'Hail and storm reports',
+            src: '/products/stormslicer/oklahoma-hail.webp', width: 2752, height: 2064,
+            alt: 'An estimated hail swath crosses western Oklahoma beside hail, tornado and wind report markers and a timeline of local reports.',
+            caption: 'Select a local storm report to jump to the radar scan nearest its time. Compare the reported hail size with NOAA’s estimate for the preceding hour.',
+          },
+          {
+            title: 'Sounding near Tulsa',
+            src: '/products/stormslicer/tulsa-sounding.webp', width: 2752, height: 2064,
+            alt: 'Radar north of Tulsa sits beside an HRRR Skew-T diagram with temperature and dew point traces, parcel data and wind barbs.',
+            caption: 'Check how temperature and moisture change with height near the storm. The Skew-T shows an HRRR model sounding. Switch to Summary for a plain-language explanation.',
+          },
         ],
       },
       {
-        title: 'Read a weather balloon briefing',
-        src: '/products/stormslicer-sounding-summary.webp', width: 2040, height: 1331,
-        alt: 'The Sounding panel’s summary of the Norman balloon launch, rating severe potential as extreme, beside reflectivity from storms in western Oklahoma.',
-        caption: 'Open Sounding and choose Summary. The Norman balloon found strong instability and 54 knots of deep-layer wind shear; expand a topic to see how the observations support it. The radar shows the storms 27 minutes after launch.',
-        credits: [
-          { label: 'NWS Norman sounding via the Iowa Environmental Mesonet', href: 'https://mesonet.agron.iastate.edu/json/raob.py?ts=202405070000&station=KOUN' },
-          ...cartoCredits,
+        title: 'Follow a hurricane',
+        views: [
+          {
+            title: 'Hurricane Hunters',
+            src: '/products/stormslicer/beryl-recon.webp', width: 2064, height: 2752,
+            alt: 'A Hurricane Hunter flight track crosses Beryl’s eye off the Texas coast. The selected center fix shows a pressure of 979 mb.',
+            caption: 'Follow mission AF306 through Hurricane Beryl on 8 July 2024. The crew recorded a 979 mb center fix at 07:58 UTC. The radar scan came later, at 08:40 UTC.',
+          },
+          {
+            title: 'Rainfall rate',
+            src: '/products/stormslicer/ian-rainfall.webp', width: 2064, height: 2752,
+            alt: 'An MRMS precipitation rate layer shades Hurricane Ian’s rainbands blue, green and yellow around an open eye near Fort Myers.',
+            caption: 'Compare the rain around Ian’s eye with the outer bands. The MRMS layer estimates how fast rain was falling at 19:00 UTC, about a minute before the radar scan.',
+          },
+          {
+            title: 'Forecast changes',
+            src: '/products/stormslicer/milton-forecast.webp', width: 2064, height: 2752,
+            alt: 'Milton’s forecast cone and wind radii cross Florida. A solid blue track and dashed gold track show two National Hurricane Center advisories.',
+            caption: 'Compare Milton’s track in advisory 19A with the earlier forecast in advisory 17. Turn on wind radii to see how far winds extend from the forecast center.',
+            credits: [{ label: 'National Hurricane Center advisory archive', href: 'https://www.nhc.noaa.gov/archive/2024/al14/' }],
+          },
+          {
+            title: 'Winds aloft',
+            src: '/products/stormslicer/milton-sounding.webp', width: 2064, height: 2752,
+            alt: 'Radar shows Milton along Florida’s Gulf Coast beside a curved, color-coded hodograph and a table of wind measurements by height.',
+            caption: 'Read the hodograph near Sarasota to see how wind speed and direction change with height. The table below gives wind shear and storm-relative helicity for each layer.',
+          },
         ],
       },
     ],
     example: {
-      title: 'Replay Moore, Oklahoma',
-      description: 'The scan at the top of this page came from KTLX near Norman at 20:08 UTC on 20 May 2013. Replay the hour that led up to it, then open the same radar volume in 3D.',
+      title: 'Replay the Iowa derecho',
+      description: 'See what the radar picked up over Cedar Rapids on 10 August 2020. The one-hour replay opens at 17:37 UTC with the 72-nautical-mile cross-section from the gallery already in place.',
+      link: { label: 'Open the storm case library', href: '/products/stormslicer-cases' },
       steps: [
-        { title: 'Choose KTLX', description: 'Open the station list and search for Norman or KTLX. Select the radar, then open Review time…' },
-        { title: 'Set the end time', description: 'Enter 20 May 2013 at 20:09 UTC. The time you enter ends the window, so choose Previous 1 hour, then Load history.' },
-        { title: 'Open the volume in 3D', description: 'Find the 20:08 UTC volume and open 3D. The Level II archive can supply this scan even if the ground map has no data. Choose Section to draw your own west-to-east slice.' },
+        { title: 'Download the Iowa bookmark', description: 'Find Iowa derecho in the storm case library and choose Download bookmark. The file saves the radar station, time window and endpoints of the slice.' },
+        { title: 'Open the case in Stormslicer', description: 'Choose Bookmarks… in the playback bar. On a phone, tap Time… first. Select Choose file…, pick the bookmark and select Open case.' },
+        { title: 'Watch the line cross Cedar Rapids', description: 'Press Play to watch the echo tops move east across the map. Step through the scans to see where the strongest echoes cross the A–B line in the lower panel.' },
       ],
     },
     features: [
-      { icon: 'history', title: 'Replay a storm from the archive', description: 'Set an end time in UTC with Review time… and pick how much history to load. Pause to inspect a scan, or save the case with Bookmarks… to reopen it later.' },
-      { icon: 'route', title: 'Follow a storm cell', description: 'Turn on SCIT and Motion, select a cell and choose Follow storm to keep it centered. Dots mark its past positions, and labels show where it would be in 10, 20 and 30 minutes at the same speed and heading. A trend panel tracks its peak reflectivity, echo top and hail estimates.' },
-      { icon: 'triangle-alert', title: 'Check the outlook and the warnings', description: 'In Live, turn on the SPC Day 1 outlook and switch between the overall risk and the tornado, hail or wind probabilities. Open Watches & warnings to check an alert’s area and expiration time, and any hail size or wind speed it lists.' },
-      { icon: 'cloud-rain', title: 'Map rotation and rainfall', description: 'Turn on Rotation for peak low-level wind shear over 30 or 60 minutes, or Rainfall for radar estimates over 1 to 72 hours. Both come from NOAA’s Multi-Radar Multi-Sensor system. Rotation alone cannot confirm a tornado.' },
-      { icon: 'send', title: 'Send an mPING report', description: 'In Live, turn on mPING to see the past hour of reports. To add yours, pick the point or use your location, choose what you see, review the coordinates and UTC time, and send it to the University of Oklahoma’s mPING project.' },
-      { icon: 'wind', title: 'Check hurricane wind risk beyond the cone', description: 'In Tropical, turn on Wind radii and choose a forecast time to see how far winds of 34, 50 or 64 knots may reach, or compare the five-day wind probabilities for a listed location. In Live, Watches & warnings lists hurricane, tropical storm and storm surge alerts, including coastal zones with no shaded area on the map.' },
+      { icon: 'history', title: 'Replay the storm as it unfolded', description: 'Pick a date and time, then step through radar scans with the reports, tracked cells and soundings from that event. Archived National Weather Service warnings go back to 2002 and Storm Prediction Center watches to 1997. Save the case to reopen or share.' },
+      { icon: 'layers', title: 'Compare radar products', description: 'View super-resolution reflectivity, velocity and storm-relative velocity at up to six tilts. Link two panes to compare them with dual-pol products such as ZDR, CC, KDP and hydrometeor classification.' },
+      { icon: 'scan-eye', title: 'Slice through a storm', description: 'Explore a Level II scan as a translucent volume, a solid surface or the strongest echoes in view. Draw a vertical slice and animate it, or box in a cell to see its peak and height profile.' },
+      { icon: 'triangle-alert', title: 'Check warnings and reports', description: 'Read NWS alerts alongside tornado, hail and wind probabilities from the SPC Day 1 outlook. Map MRMS rotation tracks and hail swaths, check for lightning or send a ground report through mPING.' },
+      { icon: 'activity', title: 'Read a sounding', description: 'Choose a weather balloon observation or an HRRR, RAP or GFS model profile. Inspect instability on the Skew-T, check wind shear on the hodograph or read a plain-language summary.' },
+      { icon: 'wind', title: 'Track tropical systems', description: 'Compare National Hurricane Center tracks, cones and wind probabilities across advisories. Check Hurricane Hunter flight-level and surface winds, center fixes and vortex messages.' },
+      { icon: 'cloud-rain', title: 'Compare clouds and forecasts', description: 'Layer GOES East or West imagery beneath radar and check METAR surface observations. Step through HRRR forecasts of simulated reflectivity, temperature, dew point, CAPE and wind gusts.' },
+      { icon: 'wrench', title: 'Set up your map', description: 'Save favorite stations and layer presets. Measure distance and bearing or estimate travel time. Adjust the palette, filter clutter, increase text size to 200%, raise contrast or reduce motion.' },
+      { icon: 'share', title: 'Share a scan or a storm loop', description: 'Save a radar image, export an animated GIF or record an MP4 on supported devices. Share a case file when you want someone else to explore the same storm in Stormslicer.' },
     ],
     trial: {
-      title: 'Your first 10 days with Stormslicer',
-      description: 'A new desktop installation starts with a 10-day trial, and you can activate it at any point.',
+      title: 'Try it for 10 days on desktop',
+      description: 'A one-time purchase includes all features and updates for your platform. The desktop trial starts at first launch. The iOS and Android apps are paid up front, with no trial or license key.',
       steps: [
-        { title: 'Start without a key', description: 'The trial starts the first time you open the installed app, even without an internet connection. It runs for 10 consecutive days, including time when the app is closed.' },
-        { title: 'Activate when you’re ready', description: 'Choose Enter key during the trial, or enter your key on the Unlock Stormslicer screen after it ends. The trial banner and License settings show how much time is left.' },
-        { title: 'Keep the license offline', description: 'Activation happens online. After that, the license works without a connection. Live and archived weather data still need the internet.' },
+        { title: 'Start without a key', description: 'The trial runs for 10 consecutive days, including time when the app is closed. Check Settings → License to see how much time remains.' },
+        { title: 'Activate your desktop license', description: 'Choose Enter key during the trial or use Unlock Stormslicer afterward. Connect to the internet to activate your key. The license then works offline.' },
+        { title: 'Connect for weather data', description: 'Live and archived weather data require an internet connection. U.S. radar coverage includes Alaska, Hawaii, Puerto Rico and Guam. MRMS, HRRR and some other layers cover only the lower 48 states.' },
       ],
-      note: 'For safety decisions, follow official National Weather Service warnings and local emergency guidance.',
+      note: 'Never rely on Stormslicer alone in life-threatening weather. Follow official National Weather Service warnings and local emergency guidance.',
     },
+    notice: 'Weather sources include NOAA NEXRAD via Unidata, NOAA MRMS, the National Weather Service, the National Hurricane Center and the Iowa Environmental Mesonet. The maps shown here use U.S. Census Bureau and Natural Earth data. Stormslicer is not affiliated with or endorsed by NOAA or the NWS.',
     resources: [
       { label: 'User guide', href: '/products/stormslicer-guide' },
       { label: 'Storm case library', href: '/products/stormslicer-cases' },
