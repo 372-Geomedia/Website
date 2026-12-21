@@ -82,16 +82,32 @@ while (queue.length) {
     assert(html.includes('href="/products/stormslicer-radar"'), 'Library links back to Stormslicer');
     const downloads = [...html.matchAll(/<a\b[^>]*\sdownload\b[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
     const videos = html.match(/<video\b[^>]*>/g) ?? [];
-    assert.equal(new Set(downloads).size, 3, 'Three distinct storm bookmarks');
+    const replayMinutes = new Map([
+      ['oklahoma-city-hail-2026-12-05', 80],
+      ['kerr-county-flood-2025-07-04', 420],
+      ['harvey-2017', 60],
+      ['buffalo-2022', 120],
+      ['mayfield-2021', 60],
+      ['milton-2024', 60],
+      ['moore-2013', 60],
+      ['iowa-2020', 60],
+    ]);
+    assert.equal(downloads.length, replayMinutes.size, 'One download per case');
+    assert.equal(new Set(downloads).size, downloads.length, 'Distinct storm bookmarks');
     assert.equal(videos.length, downloads.length, 'One preview per bookmark');
-    for (const href of downloads) {
-      assert.match(href, /^\/products\/stormslicer-bookmarks\/[\w-]+\.stormslicer\.json$/);
+    for (const [name, minutes] of replayMinutes) {
+      const href = `/products/stormslicer-bookmarks/${name}.stormslicer.json`;
+      assert(downloads.includes(href), `Missing download: ${href}`);
       const file = await fetch(new URL(href, base));
       assert.equal(file.status, 200, href);
       const bookmark = await file.json();
       assert.equal(bookmark.format, 'rainsight-case', href);
       assert.equal(bookmark.version, 1, href);
-      assert.equal(Date.parse(bookmark.end) - Date.parse(bookmark.start), 3600000, href);
+      const start = Date.parse(bookmark.start);
+      const end = Date.parse(bookmark.end);
+      const at = Date.parse(bookmark.at);
+      assert.equal(end - start, minutes * 60_000, href);
+      assert(start <= at && at <= end, `${href}: opening scan within replay`);
     }
     for (const video of videos) {
       for (const [key, mime] of [['src', 'video/mp4'], ['poster', 'image/webp']]) {

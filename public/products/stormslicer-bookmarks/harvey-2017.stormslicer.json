@@ -1,0 +1,28 @@
+{
+  "format": "rainsight-case",
+  "version": 1,
+  "station": "KCRP",
+  "start": "2017-08-26T02:30:00.000Z",
+  "end": "2017-08-26T03:30:00.000Z",
+  "at": "2017-08-26T02:59:09.000Z",
+  "primary": {
+    "product": "sr_bref",
+    "tilt": 0
+  },
+  "comparison": {
+    "product": "sr_bvel",
+    "tilt": 0
+  },
+  "camera": {
+    "center": [
+      -96.97,
+      28.04
+    ],
+    "zoom": 8.15,
+    "bearing": 0,
+    "pitch": 0
+  },
+  "section": null,
+  "volume": null,
+  "dataLevel": 2
+}

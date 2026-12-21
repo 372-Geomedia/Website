@@ -1,0 +1,27 @@
+{
+  "format": "rainsight-case",
+  "version": 1,
+  "station": "KTLX",
+  "start": "2026-12-06T00:30:00.000Z",
+  "end": "2026-12-06T01:50:00.000Z",
+  "at": "2026-12-06T01:05:28.000Z",
+  "primary": {
+    "product": "sr_bref",
+    "tilt": 0
+  },
+  "comparison": {
+    "product": "bdhc",
+    "tilt": 0
+  },
+  "camera": {
+    "center": [
+      -97.555,
+      35.602
+    ],
+    "zoom": 9.18,
+    "bearing": 0,
+    "pitch": 0
+  },
+  "section": null,
+  "volume": null
+}

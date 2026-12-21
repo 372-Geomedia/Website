@@ -41,7 +41,14 @@ header .wrap { min-height:78px }
 }
 h1 { font-size:clamp(50px,4.9vw,76px); margin-left:-.045em }
 .intro p { max-width:740px; margin-top:14px; font-size:clamp(17px,1.36vw,20px); line-height:1.45; text-wrap:pretty }
-.cases { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:clamp(16px,1.65vw,25px) }
+.cases { display:grid; align-items:start; gap:clamp(16px,1.65vw,25px) }
+@media (width > 900px) {
+  .cases { grid-template-columns:repeat(6,minmax(0,1fr)) }
+  .cases > article { grid-column:span 2 }
+  /* Center a partial final row without changing the preview size. */
+  .cases > article:nth-child(3n+1):nth-last-child(2) { grid-column:2 / span 2 }
+  .cases > article:nth-child(3n+1):last-child { grid-column:3 / span 2 }
+}
 article { border-radius:15px; border:1px solid var(--line); overflow:hidden; background:var(--panel) }
 .media { position:relative; background:#0c2030 }
 video { width:100%; aspect-ratio:900/552; display:block; object-fit:cover }

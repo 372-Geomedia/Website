@@ -1,0 +1,27 @@
+{
+  "format": "rainsight-case",
+  "version": 1,
+  "station": "KEWX",
+  "start": "2025-07-04T05:00:00.000Z",
+  "end": "2025-07-04T12:00:00.000Z",
+  "at": "2025-07-04T08:32:41.000Z",
+  "primary": {
+    "product": "sr_bref",
+    "tilt": 0
+  },
+  "comparison": {
+    "product": "boha",
+    "tilt": 0
+  },
+  "camera": {
+    "center": [
+      -99.365,
+      30.035
+    ],
+    "zoom": 8.25,
+    "bearing": 0,
+    "pitch": 0
+  },
+  "section": null,
+  "volume": null
+}
