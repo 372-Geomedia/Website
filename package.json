@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "vinext dev",
+    "preview:stormslicer": "vite --mode stormslicer-sandbox --host 127.0.0.1 --port 4174 --strictPort",
     "build": "vinext build",
     "preview": "docker build -t geomedia-site . && docker run --rm -p 4173:80 geomedia-site",
     "lint": "oxlint",

@@ -7,6 +7,10 @@
   "trailingSlash": false,
   "headers": [
     {
+      "source": "/products/stormslicer-plans",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/products/stormslicer-bookmarks/:name.stormslicer.json",
       "headers": [{ "key": "Content-Disposition", "value": "attachment" }]
     }
