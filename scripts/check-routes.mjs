@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const base = new URL(process.argv[2] || 'http://localhost:3000');
 assert(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'Use a local server for these checks.');
 // Listed products appear in the Products menu. Drafts are linked only from other drafts, so they are queued directly.
-const listedPaths = ['/products/garmin-mosaic', '/products/stormslicer-radar', '/products/372-strata'];
+const listedPaths = ['/products/garmin-mosaic', '/products/stormslicer-radar', '/products/372-strata', '/products/fieldfare'];
 const draftPaths = ['/products/parcelwise', '/products/geofara', '/products/leveeguard'];
 const isProductPath = path => path === '/products' || path.startsWith('/products/');
 const isDraft = path => draftPaths.includes(path);
@@ -14,6 +14,7 @@ const pages = new Map();
 const titles = new Set();
 const descriptionValues = new Set();
 const productImages = new Set();
+const fieldfareIcon = '/products/fieldfare/icon.svg';
 const stormIcon = '/products/stormslicer-bookmarks/media/stormslicer.png';
 const stormGuide = '/products/stormslicer-guide';
 const stormLibrary = '/products/stormslicer-cases';
@@ -37,7 +38,12 @@ while (queue.length) {
   assert.equal((html.match(/<main\b/g) || []).length, 1, `${path}: one main landmark`);
   const stormPage = path === '/products/stormslicer-radar' || path === stormGuide || path === stormLibrary || path === stormTerms || stormslicerPolicies.has(path);
   const favicons = [...html.matchAll(/<link\b[^>]*rel="icon"[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
-  assert.deepEqual(favicons, [stormPage ? stormIcon : '/logo.png'], `${path}: correct favicon`);
+  const fieldfarePage = path === '/products/fieldfare';
+  assert.deepEqual(favicons, [stormPage ? stormIcon : fieldfarePage ? fieldfareIcon : '/logo.png'], `${path}: correct favicon`);
+  if (fieldfarePage || path === '/products') {
+    assert(html.includes(`src="${fieldfareIcon}"`), `${path}: Fieldfare app icon`);
+    productImages.add(new URL(fieldfareIcon, base).href);
+  }
   if (stormPage || path === '/products') {
     assert(html.includes(`src="${stormIcon}"`), `${path}: Stormslicer app icon`);
     productImages.add(new URL(stormIcon, base).href);
@@ -163,7 +169,7 @@ while (queue.length) {
   assert.equal(new Set(ids).size, ids.length, `${path}: unique DOM IDs`);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
   // Decorative app icons sit beside product labels and aren't screenshots or hero images.
-  const images = [...main.matchAll(/<img\b[^>]*>/g)].map(match => match[0]).filter(tag => attribute(tag, 'src') !== stormIcon);
+  const images = [...main.matchAll(/<img\b[^>]*>/g)].map(match => match[0]).filter(tag => ![stormIcon, fieldfareIcon].includes(attribute(tag, 'src')));
   const imageLinks = new Set(images.map(tag => attribute(tag, 'src')));
   const links = [...html.matchAll(/<a\b[^>]*>/g)].map(match => attribute(match[0], 'href'));
   if (path === '/products/stormslicer-radar') {
@@ -174,6 +180,14 @@ while (queue.length) {
     assert(links.includes(stormTerms), 'Stormslicer links to its terms of use');
     for (const [policyPath, platform] of stormslicerPolicies) {
       assert(links.includes(policyPath), `Stormslicer links to the ${platform} privacy policy`);
+    }
+  }
+  if (fieldfarePage) {
+    assert(title.includes('Fieldfare'), 'Fieldfare page title');
+    assert(main.includes('By invitation'), 'Fieldfare explains current availability');
+    assert(links.some(href => href.startsWith('mailto:support@372geomedia.com?') && new URL(href).searchParams.get('subject') === 'Fieldfare invitation request'), 'Fieldfare invitation email');
+    for (const url of ['https://farm.372geo.com', 'https://farm.372geo.com/terms', 'https://farm.372geo.com/privacy']) {
+      assert(links.includes(url), `Fieldfare links to ${url}`);
     }
   }
   if (path === '/products/372-strata') {

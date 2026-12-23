@@ -78,6 +78,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
 }
 
 /* Labels and small marks sit under the hero image and callouts, so only the closing section shows them. */
+.pdp[data-product="fieldfare"] .pdp-motif text,
 .pdp-hero .pdp-motif text,
 .pdp-hero .pdp-motif .pdp-motif-detail { display: none; }
 
@@ -1013,6 +1014,7 @@ html:has(.pdp) { scroll-padding-top: 4.5rem; }
   .pdp-feature:first-child { grid-row: auto; grid-column: 1 / -1; gap: 3rem; }
   .pdp-callout-1 { left: .75rem; }
   .pdp-callout-2 { right: .75rem; }
+  .pdp[data-product="fieldfare"] .pdp-callout { display: none; }
 }
 
 @media (max-width: 900px) {

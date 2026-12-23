@@ -5,7 +5,7 @@ import { ProductImage } from '@/components/site/product-image';
 import { pageMetadata } from '@/lib/page-metadata';
 import { listedProducts } from '@/lib/products';
 
-export const metadata = pageMetadata('Products', 'Explore Garmin Mosaic for sidescan sonar mapping, 372 Strata for Texas geology and prospect screening, and Stormslicer Radar for live and archived weather radar.');
+export const metadata = pageMetadata('Products', 'Explore Garmin Mosaic for sidescan sonar, 372 Strata for Texas geology, Fieldfare for crop and ranch reports, and Stormslicer Radar for live and archived weather radar.');
 
 // Only listed products appear here. Drafts stay reachable by their own URLs.
 export default function ProductsPage() {
@@ -14,7 +14,7 @@ export default function ProductsPage() {
       <PageIntro
         label="Products"
         title="Products"
-        description="Map a lakebed with Garmin Mosaic, screen a Texas prospect with 372 Strata or follow a storm with Stormslicer Radar."
+        description="Map a lakebed, screen a Texas prospect, scout a field or follow a storm."
       />
       <nav className="shell product-menu" aria-label="Products">
         {listedProducts.map(product => (
