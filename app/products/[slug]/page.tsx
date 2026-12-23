@@ -49,14 +49,16 @@ function emailAction(product: Product) {
 type EmailAction = ReturnType<typeof emailAction>;
 
 /** The closing section's label for each kind of call to action. */
-function ctaEyebrow({ download, beta }: Product) {
+function ctaEyebrow({ download, signup, beta }: Product) {
   if (download) return 'Free download';
+  if (signup) return 'Get started';
   return beta ? 'Beta release' : 'Start a conversation';
 }
 
-/** The main call to action: a free download when there is one, otherwise the email action. */
+/** A download, direct signup or email inquiry. */
 function PrimaryActions({ product, email, place }: { product: Product; email: EmailAction; place: 'hero' | 'closing' }) {
-  const { download, resources } = product;
+  const { download, signup, resources } = product;
+  const action = signup ?? email;
   return (
     <div className={place === 'hero' ? 'pdp-actions' : 'pdp-cta-actions'}>
       {download ? (
@@ -69,7 +71,7 @@ function PrimaryActions({ product, email, place }: { product: Product; email: Em
         </>
       ) : (
         <>
-          <a className="button button-red" href={email.href}>{email.label} <Arrow diagonal /></a>
+          <a className="button button-red" href={action.href}>{action.label} <Arrow diagonal /></a>
           {place === 'hero' && !resources?.length && (
             <a className="text-link light-link" href="#screenshots">See it in action <Arrow className="pdp-arrow-down" /></a>
           )}
@@ -82,7 +84,7 @@ function PrimaryActions({ product, email, place }: { product: Product; email: Em
           ))}
         </div>
       )}
-      {!download && place === 'closing' && <p className="mono">Opens an email to {company.email}</p>}
+      {!download && !signup && place === 'closing' && <p className="mono">Opens an email to {company.email}</p>}
     </div>
   );
 }
@@ -90,6 +92,7 @@ function PrimaryActions({ product, email, place }: { product: Product; email: Em
 export default async function ProductPage({ params }: Props) {
   const product = findProduct((await params).slug);
   const email = emailAction(product);
+  const navAction = product.download ?? product.signup ?? email;
   // Listed pages link only to other listed products; drafts link to the other drafts.
   const others = products.filter(({ slug, listed }) => slug !== product.slug && !listed === !product.listed);
 
@@ -152,9 +155,9 @@ export default async function ProductPage({ params }: Props) {
             <a href="#screenshots">Screenshots</a>
             <a href="#workflow">Workflow</a>
             <a href="#capabilities">Capabilities</a>
-            {product.trial && <a href="#trial">Trial</a>}
+            {product.trial && <a href="#trial">{product.trial.account ? 'Pricing' : 'Trial'}</a>}
           </div>
-          <a className="pdp-nav-cta" href={product.download?.href ?? email.href}>{product.download ? 'Download' : email.label}</a>
+          <a className="pdp-nav-cta" href={navAction.href}>{product.download ? 'Download' : navAction.label}</a>
         </div>
       </nav>
 
@@ -205,7 +208,7 @@ export default async function ProductPage({ params }: Props) {
         <section className="pdp-trial" aria-labelledby="trial">
           <div className="shell">
             <div className="pdp-section-head pdp-reveal">
-              <p className="eyebrow"><span className="red-square" />Trial and activation</p>
+              <p className="eyebrow"><span className="red-square" />{product.trial.account ? 'Pricing' : 'Trial and activation'}</p>
               <h2 id="trial">{product.trial.title}</h2>
               <p>{product.trial.description}</p>
             </div>
@@ -218,6 +221,11 @@ export default async function ProductPage({ params }: Props) {
               ))}
             </ol>
             {product.trial.note && <p className="pdp-trial-note mono">{product.trial.note}</p>}
+            {product.trial.account && (
+              <div className="pdp-actions">
+                <a className="button button-red" href={product.trial.account.href}>{product.trial.account.label} <Arrow diagonal /></a>
+              </div>
+            )}
           </div>
         </section>
       )}

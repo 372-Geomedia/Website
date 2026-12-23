@@ -33,6 +33,8 @@ export type Product = {
    * drafts: reachable by URL, set to noindex and linked only from other drafts.
    */
   listed?: boolean;
+  /** Direct registration for a web app, in place of an email inquiry. */
+  signup?: ProductLink;
   /** A free download, offered in place of the email inquiry. Each detail stays on one line under the button. */
   download?: { href: string; label: string; details: string[]; source: ProductLink };
   /**
@@ -65,8 +67,8 @@ export type Product = {
   screenshotIntro: string;
   example: Feature & { steps: Feature[]; link?: ProductLink };
   features: (Feature & { icon: ProductIconName })[];
-  /** Optional trial terms, shown as their own section before the closing call to action. */
-  trial?: { title: string; description: string; steps: Feature[]; note?: string };
+  /** Trial instructions or pricing with a link to the subscription account. */
+  trial?: { title: string; description: string; steps: Feature[]; note?: string; account?: ProductLink };
   resources?: ProductLink[];
   /** Terms of use and privacy policies, listed under the closing call to action. */
   legalLinks?: ProductLink[];
@@ -347,7 +349,7 @@ export const products: Product[] = [
     appIcon: '/products/fieldfare/icon.svg',
     listed: true,
     category: 'Crop and ranch reports',
-    summary: 'Pick a U.S. crop field or Texas parcel. See how this season compares with past years and find the spots worth walking first.',
+    summary: 'Pick a U.S. crop field or Texas parcel. Compare this season with past years and find the spots worth walking first. Your first report is free.',
     headline: 'Where should you walk first?',
     introduction: 'Fieldfare turns satellite images, rainfall records and soil maps into a scouting report for your land. Follow a patch of slow growth through the season or see where water could collect after a storm.',
     accent: '#b2d978',
@@ -355,7 +357,7 @@ export const products: Product[] = [
     motif: 'parcels',
     frame: 'window',
     frameLabel: 'Fieldfare · Boone County, Iowa',
-    badges: ['Web app', 'By invitation'],
+    badges: ['Web app', 'One free report', 'No card required'],
     callouts: [
       { label: 'Sample field', value: 'Boone County, IA' },
       { label: 'Greenness', value: 'June 12, 2026' },
@@ -419,23 +421,20 @@ export const products: Product[] = [
       { icon: 'activity', title: 'Review pasture growth', description: 'Use a ranch report to follow forage production and explore how herd weight and grazing season length affect estimated carrying capacity.' },
       { icon: 'share', title: 'Take a report into the field', description: 'Download a summary PDF with findings and available scouting points. Share the full report by link when you want a second opinion.' },
     ],
+    signup: { label: 'Get your free report', href: 'https://farm.372geo.com/' },
     trial: {
-      title: 'One free report at public launch',
-      description: 'Fieldfare is currently available by invitation. Here’s how access will work when public registration opens.',
+      title: 'One free report, no card required',
+      description: 'For more reports, choose $9.99 per month or $99 per year. Each subscription covers one user and renews automatically until canceled.',
       steps: [
-        { title: 'Verify your email', description: 'Create a 372 GeoMedia account or sign in with your existing account. No payment card is required for the free report.' },
-        { title: 'Build your first report', description: 'Choose a field or parcel. New Fieldfare users can build one report for free and return to it in My land.' },
-        { title: 'Subscribe for more reports', description: 'Choose $9.99 per month or $99 per year. Both options include up to 20 report starts per day and the option to refresh saved places when you open My land.' },
+        { title: 'Verify your email', description: 'Create a 372 GeoMedia account and follow the link in your email, or sign in with your existing account.' },
+        { title: 'Build your first report', description: 'Choose a field or parcel. New Fieldfare users can build one free report and return to it in My land.' },
+        { title: 'Subscribe when you’re ready', description: 'After verification, open Account to choose a plan or manage billing. Both plans let you start up to 20 reports per day and refresh saved places when you open My land.' },
       ],
-    },
-    beta: {
-      label: 'Request an invitation',
-      subject: 'Fieldfare invitation request',
-      body: 'Hello 372 GeoMedia,\n\nI’d like to try Fieldfare.\n\nName\nWhat I’d like to check on my land\n',
+      account: { label: 'Subscribe or manage your subscription', href: 'https://farm.372geo.com/account' },
     },
     resources: [
-      { label: 'Sign in to Fieldfare', href: 'https://farm.372geo.com' },
-      { label: 'Launch pricing', href: '#trial' },
+      { label: 'Sign in', href: 'https://farm.372geo.com/login' },
+      { label: 'Pricing', href: '#trial' },
     ],
     legalLinks: [
       { label: 'Terms of use', href: 'https://farm.372geo.com/terms' },

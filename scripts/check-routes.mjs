@@ -184,9 +184,13 @@ while (queue.length) {
   }
   if (fieldfarePage) {
     assert(title.includes('Fieldfare'), 'Fieldfare page title');
-    assert(main.includes('By invitation'), 'Fieldfare explains current availability');
-    assert(links.some(href => href.startsWith('mailto:support@372geomedia.com?') && new URL(href).searchParams.get('subject') === 'Fieldfare invitation request'), 'Fieldfare invitation email');
-    for (const url of ['https://farm.372geo.com', 'https://farm.372geo.com/terms', 'https://farm.372geo.com/privacy']) {
+    assert.doesNotMatch(main, /invitation|launch pricing|opens an email|public launch/i, 'Fieldfare offers direct signup');
+    assert.match(main, /one free report, no card required/i);
+    assert(main.includes('$9.99 per month or $99 per year') && main.includes('one user and renews automatically until canceled'), 'Fieldfare pricing and renewal terms');
+    const signup = [...main.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter(([, tag]) => attribute(tag, 'href') === 'https://farm.372geo.com/');
+    assert.equal(signup.length, 3, 'Fieldfare signup in hero, section navigation and closing section');
+    for (const [, , content] of signup) assert.equal(content.replace(/<[^>]*>/g, '').trim(), 'Get your free report');
+    for (const url of ['#trial', 'https://farm.372geo.com/login', 'https://farm.372geo.com/account', 'https://farm.372geo.com/terms', 'https://farm.372geo.com/privacy']) {
       assert(links.includes(url), `Fieldfare links to ${url}`);
     }
   }
